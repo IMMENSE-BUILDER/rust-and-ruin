@@ -1,0 +1,47 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/wire_trap.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/wire_trap.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wire"]
+size = Vector3(2.4, 0.9, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_whpbg"]
+shading_mode = 0
+albedo_color = Color(0.08, 0.08, 0.09, 0.85)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_whpbg"]
+material = SubResource("StandardMaterial3D_whpbg")
+size = Vector2(1.1, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_whpfill"]
+shading_mode = 0
+albedo_color = Color(0.28, 0.92, 1.0, 1)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_whpfill"]
+material = SubResource("StandardMaterial3D_whpfill")
+size = Vector2(1.04, 0.09)
+
+[node name="WireTrap" type="Area3D" groups=["defenses", "pf_entity", "wire_traps"]]
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_wire")
+
+[node name="WireModel" parent="." instance=ExtResource("2")]
+
+[node name="HealthBarBG" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+visible = false
+mesh = SubResource("QuadMesh_whpbg")
+cast_shadow = 0
+
+[node name="HealthBarFill" type="MeshInstance3D" parent="HealthBarBG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+mesh = SubResource("QuadMesh_whpfill")
+cast_shadow = 0

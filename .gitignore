@@ -1,0 +1,13 @@
+# Godot 4 generated & local cache files
+.godot/
+*.translation
+export_presets.cfg
+
+# Web & desktop build artifacts (deployed separately to Vercel)
+build/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

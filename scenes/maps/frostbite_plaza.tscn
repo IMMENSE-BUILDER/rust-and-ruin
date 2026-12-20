@@ -1,0 +1,515 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/snow_asphalt.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/snow_asphalt_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/snow_asphalt_roughness.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/frost_cobble.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/frost_cobble_normal.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/frost_cobble_roughness.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/winter_brick_ruin.png" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/christmas_tree_ruin.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/holiday_street_lamp.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/wrecked_car_suv.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/snow_barrier.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/holiday_stall.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/gift_crate.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/models/snow_drift.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/models/ice_patch.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/models/wrecked_car_police.glb" id="16"]
+
+[sub_resource type="Environment" id="Environment_winter"]
+background_mode = 1
+background_color = Color(0.08, 0.11, 0.155, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.38, 0.48, 1)
+ambient_light_energy = 0.48
+tonemap_mode = 4
+fog_enabled = true
+fog_light_color = Color(0.11, 0.14, 0.19, 1)
+fog_density = 0.013
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_snow_asphalt"]
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.65
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(14, 14, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_snow_asphalt"]
+material = SubResource("StandardMaterial3D_snow_asphalt")
+size = Vector2(80, 80)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frost_cobble"]
+albedo_texture = ExtResource("4")
+roughness_texture = ExtResource("6")
+normal_enabled = true
+normal_scale = 0.72
+normal_texture = ExtResource("5")
+uv1_scale = Vector3(4.2, 4.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaza"]
+material = SubResource("StandardMaterial3D_frost_cobble")
+size = Vector3(15.6, 0.03, 15.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sidewalk_winter"]
+albedo_texture = ExtResource("4")
+roughness_texture = ExtResource("6")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("5")
+uv1_scale = Vector3(3.2, 3.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sidewalk"]
+material = SubResource("StandardMaterial3D_sidewalk_winter")
+size = Vector3(11.5, 0.18, 11.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_winter_brick"]
+albedo_texture = ExtResource("7")
+roughness = 0.92
+uv1_scale = Vector3(3, 1.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bldg"]
+size = Vector3(10.6, 4.6, 10.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bldg"]
+material = SubResource("StandardMaterial3D_winter_brick")
+size = Vector3(10.6, 4.6, 10.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plaza_curb"]
+albedo_color = Color(0.36, 0.39, 0.44, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_curb_long"]
+material = SubResource("StandardMaterial3D_plaza_curb")
+size = Vector3(16.0, 0.05, 0.32)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tree"]
+height = 3.2
+radius = 1.38
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stall"]
+size = Vector3(3.05, 2.3, 1.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_car"]
+size = Vector3(1.9, 1.5, 4.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_barrier"]
+size = Vector3(2.5, 1.1, 0.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(1.1, 1.0, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_snowflake"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.9, 0.95, 1, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_snowflake"]
+material = SubResource("StandardMaterial3D_snowflake")
+size = Vector3(0.065, 0.065, 0.065)
+
+[node name="FrostbitePlaza" type="Node3D" groups=["pf_scene"]]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_winter")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 10, 22, 12)
+light_color = Color(0.74, 0.84, 0.98, 1)
+light_energy = 0.84
+shadow_enabled = true
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.4)
+
+[node name="SpawnGates" type="Node3D" parent="."]
+
+[node name="GateN" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17.4)
+
+[node name="GateS" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17.4)
+
+[node name="GateW" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0, 0)
+
+[node name="GateE" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0, 0)
+
+[node name="SnowParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5, 0)
+cast_shadow = 0
+amount = 75
+lifetime = 4.4
+preprocess = 2.0
+mesh = SubResource("BoxMesh_snowflake")
+emission_shape = 3
+emission_box_extents = Vector3(22, 1, 22)
+direction = Vector3(0.15, -1, 0.12)
+spread = 18.0
+gravity = Vector3(0.25, -1.35, 0.15)
+initial_velocity_min = 1.6
+initial_velocity_max = 2.6
+
+[node name="Environment" type="Node3D" parent="."]
+
+[node name="GroundFloor" type="StaticBody3D" parent="Environment"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/GroundFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="SnowAsphaltMesh" type="MeshInstance3D" parent="Environment"]
+mesh = SubResource("PlaneMesh_snow_asphalt")
+
+[node name="PlazaCobbleMesh" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("BoxMesh_plaza")
+
+[node name="PlazaCurbN" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -7.9)
+mesh = SubResource("BoxMesh_curb_long")
+
+[node name="PlazaCurbS" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 7.9)
+mesh = SubResource("BoxMesh_curb_long")
+
+[node name="PlazaCurbW" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.9, 0.025, 0)
+mesh = SubResource("BoxMesh_curb_long")
+
+[node name="PlazaCurbE" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.9, 0.025, 0)
+mesh = SubResource("BoxMesh_curb_long")
+
+[node name="IcePatch1" parent="Environment" instance=ExtResource("15")]
+transform = Transform3D(1.05, 0, 0.25, 0, 1, 0, -0.25, 0, 0.85, -2.8, 0.032, 2.2)
+
+[node name="IcePatch2" parent="Environment" instance=ExtResource("15")]
+transform = Transform3D(0.9, 0, -0.35, 0, 1, 0, 0.35, 0, 1.05, 3.2, 0.032, -2.1)
+
+[node name="IcePatch3" parent="Environment" instance=ExtResource("15")]
+transform = Transform3D(1.2, 0, 0.1, 0, 1, 0, -0.1, 0, 0.85, -1.6, 0.004, -11.4)
+
+[node name="IcePatch4" parent="Environment" instance=ExtResource("15")]
+transform = Transform3D(1.1, 0, -0.2, 0, 1, 0, 0.2, 0, 0.95, 2.4, 0.004, 11.8)
+
+[node name="IcePatch5" parent="Environment" instance=ExtResource("15")]
+transform = Transform3D(0.85, 0, 0.3, 0, 1, 0, -0.3, 0, 1.15, -12.2, 0.004, 2.5)
+
+[node name="IcePatch6" parent="Environment" instance=ExtResource("15")]
+transform = Transform3D(0.95, 0, -0.25, 0, 1, 0, 0.25, 0, 1.1, 12.0, 0.004, -2.2)
+
+[node name="SidewalkNW" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.09, -13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="SidewalkNE" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.09, -13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="SidewalkSW" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.09, 13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="SidewalkSE" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.09, 13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="BuildingNW" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 2.3, -15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingNW"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingNW"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="BuildingNE" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 2.3, -15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingNE"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingNE"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="BuildingSW" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 2.3, 15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingSW"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingSW"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="BuildingSE" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 2.3, 15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingSE"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingSE"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="HolidayLampNW" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -8.55, 0.18, -8.55)
+
+[node name="LampModel" parent="Environment/HolidayLampNW" instance=ExtResource("9")]
+
+[node name="WarmLight" type="OmniLight3D" parent="Environment/HolidayLampNW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.72, 0.36, 1)
+light_energy = 0.95
+omni_range = 10.2
+
+[node name="HolidayLampNE" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 8.55, 0.18, -8.55)
+
+[node name="LampModel" parent="Environment/HolidayLampNE" instance=ExtResource("9")]
+
+[node name="WarmLight" type="OmniLight3D" parent="Environment/HolidayLampNE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.72, 0.36, 1)
+light_energy = 0.95
+omni_range = 10.2
+
+[node name="HolidayLampSW" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -8.55, 0.18, 8.55)
+
+[node name="LampModel" parent="Environment/HolidayLampSW" instance=ExtResource("9")]
+
+[node name="WarmLight" type="OmniLight3D" parent="Environment/HolidayLampSW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.72, 0.36, 1)
+light_energy = 0.95
+omni_range = 10.2
+
+[node name="HolidayLampSE" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 8.55, 0.18, 8.55)
+
+[node name="LampModel" parent="Environment/HolidayLampSE" instance=ExtResource("9")]
+
+[node name="WarmLight" type="OmniLight3D" parent="Environment/HolidayLampSE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.72, 0.36, 1)
+light_energy = 0.95
+omni_range = 10.2
+
+[node name="SnowDriftN_W" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 0.08, -7.85)
+
+[node name="Model" parent="Environment/SnowDriftN_W" instance=ExtResource("14")]
+
+[node name="SnowDriftN_E" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 11.4, 0.08, -7.85)
+
+[node name="Model" parent="Environment/SnowDriftN_E" instance=ExtResource("14")]
+
+[node name="SnowDriftS_W" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, -11.4, 0.08, 7.85)
+
+[node name="Model" parent="Environment/SnowDriftS_W" instance=ExtResource("14")]
+
+[node name="SnowDriftS_E" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0.08, 7.85)
+
+[node name="Model" parent="Environment/SnowDriftS_E" instance=ExtResource("14")]
+
+[node name="SnowDriftW_N" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.85, 0.08, -11.4)
+
+[node name="Model" parent="Environment/SnowDriftW_N" instance=ExtResource("14")]
+
+[node name="SnowDriftW_S" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.85, 0.08, 11.4)
+
+[node name="Model" parent="Environment/SnowDriftW_S" instance=ExtResource("14")]
+
+[node name="SnowDriftE_N" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.85, 0.08, -11.4)
+
+[node name="Model" parent="Environment/SnowDriftE_N" instance=ExtResource("14")]
+
+[node name="SnowDriftE_S" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.85, 0.08, 11.4)
+
+[node name="Model" parent="Environment/SnowDriftE_S" instance=ExtResource("14")]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="CenterChristmasTree" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/CenterChristmasTree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("CylinderShape3D_tree")
+
+[node name="Model" parent="Props/CenterChristmasTree" instance=ExtResource("8")]
+
+[node name="TreeWarmLight" type="OmniLight3D" parent="Props/CenterChristmasTree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+light_color = Color(1, 0.74, 0.34, 1)
+light_energy = 1.25
+omni_range = 10.5
+
+[node name="HolidayStallNW" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -6.9, 0, -6.9)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/HolidayStallNW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("BoxShape3D_stall")
+
+[node name="Model" parent="Props/HolidayStallNW" instance=ExtResource("12")]
+
+[node name="StallLight" type="OmniLight3D" parent="Props/HolidayStallNW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -1.1)
+light_color = Color(1, 0.68, 0.3, 1)
+light_energy = 0.45
+omni_range = 5.8
+
+[node name="HolidayStallSE" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 6.9, 0, 6.9)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/HolidayStallSE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("BoxShape3D_stall")
+
+[node name="Model" parent="Props/HolidayStallSE" instance=ExtResource("12")]
+
+[node name="StallLight" type="OmniLight3D" parent="Props/HolidayStallSE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -1.1)
+light_color = Color(1, 0.68, 0.3, 1)
+light_energy = 0.45
+omni_range = 5.8
+
+[node name="SnowCar1" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, -5.6, 0, 5.1)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/SnowCar1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="Model" parent="Props/SnowCar1" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 4.25, 0, 4.25, 0, -4.25, 0, 0, 0, 0, 0)
+
+[node name="SnowCar2" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 6.0, 0, -4.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/SnowCar2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="Model" parent="Props/SnowCar2" instance=ExtResource("16")]
+transform = Transform3D(0, 0, 4.35, 0, 4.35, 0, -4.35, 0, 0, 0, 0, 0)
+
+[node name="SnowBarrier1" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 0, 0, -9.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/SnowBarrier1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/SnowBarrier1" instance=ExtResource("11")]
+
+[node name="SnowBarrier2" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 0, 0, 9.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/SnowBarrier2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/SnowBarrier2" instance=ExtResource("11")]
+
+[node name="SnowBarrier3" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -9.6, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/SnowBarrier3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/SnowBarrier3" instance=ExtResource("11")]
+
+[node name="SnowBarrier4" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, 9.6, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/SnowBarrier4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/SnowBarrier4" instance=ExtResource("11")]
+
+[node name="GiftCrate1" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -4.6, 0, -4.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/GiftCrate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Model" parent="Props/GiftCrate1" instance=ExtResource("13")]
+
+[node name="GiftCrate2" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 4.6, 0, 4.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/GiftCrate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Model" parent="Props/GiftCrate2" instance=ExtResource("13")]
+
+[node name="GiftCrate3" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 8.3, 0.18, -9.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/GiftCrate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Model" parent="Props/GiftCrate3" instance=ExtResource("13")]
+
+[node name="GiftCrate4" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -8.3, 0.18, 9.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/GiftCrate4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Model" parent="Props/GiftCrate4" instance=ExtResource("13")]

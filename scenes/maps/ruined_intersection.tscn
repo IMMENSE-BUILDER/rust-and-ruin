@@ -1,0 +1,397 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road_roughness.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_sidewalk.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_sidewalk_normal.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_sidewalk_roughness.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_ruin.png" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/wrecked_car_taxi.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/concrete_barrier.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/scrap_crate.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/street_lamp.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/wrecked_car_police.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/wrecked_car_pickup.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/models/wrecked_car_suv.glb" id="14"]
+
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 1
+background_color = Color(0.07, 0.085, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.24, 0.27, 0.31, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+fog_enabled = true
+fog_light_color = Color(0.09, 0.105, 0.125, 1)
+fog_density = 0.012
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asphalt"]
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.65
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(14, 14, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_asphalt"]
+material = SubResource("StandardMaterial3D_asphalt")
+size = Vector2(80, 80)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sidewalk"]
+albedo_texture = ExtResource("4")
+roughness_texture = ExtResource("6")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("5")
+uv1_scale = Vector3(3.5, 3.5, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sidewalk"]
+material = SubResource("StandardMaterial3D_sidewalk")
+size = Vector3(11.5, 0.18, 11.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bldg"]
+size = Vector3(10.6, 4.6, 10.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brick"]
+albedo_texture = ExtResource("7")
+roughness = 0.92
+uv1_scale = Vector3(3, 1.5, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bldg"]
+material = SubResource("StandardMaterial3D_brick")
+size = Vector3(10.6, 4.6, 10.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_car"]
+size = Vector3(1.9, 1.5, 4.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_barrier"]
+size = Vector3(2.5, 1.1, 0.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(1.1, 1.0, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crosswalk"]
+albedo_color = Color(0.56, 0.54, 0.46, 0.55)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_stripe"]
+material = SubResource("StandardMaterial3D_crosswalk")
+size = Vector3(0.55, 0.02, 2.2)
+
+[node name="RuinedIntersection" type="Node3D" groups=["pf_scene"]]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 10, 22, 12)
+light_color = Color(0.76, 0.83, 0.93, 1)
+light_energy = 0.92
+shadow_enabled = true
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+
+[node name="SpawnGates" type="Node3D" parent="."]
+
+[node name="GateN" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17.4)
+
+[node name="GateS" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17.4)
+
+[node name="GateW" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0, 0)
+
+[node name="GateE" type="Marker3D" parent="SpawnGates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0, 0)
+
+[node name="Environment" type="Node3D" parent="."]
+
+[node name="GroundFloor" type="StaticBody3D" parent="Environment"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/GroundFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="AsphaltMesh" type="MeshInstance3D" parent="Environment"]
+mesh = SubResource("PlaneMesh_asphalt")
+
+[node name="SidewalkNW" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.09, -13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="SidewalkNE" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.09, -13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="SidewalkSW" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.09, 13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="SidewalkSE" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.09, 13.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="CrosswalkN1" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.015, -7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CrosswalkN2" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.015, -7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CrosswalkN3" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.015, -7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CrosswalkN4" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.015, -7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CrosswalkS1" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.015, 7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CrosswalkS2" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.015, 7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CrosswalkS3" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.015, 7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CrosswalkS4" type="MeshInstance3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.015, 7.8)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="BuildingNW" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 2.3, -15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingNW"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingNW"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="BuildingNE" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 2.3, -15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingNE"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingNE"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="BuildingSW" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 2.3, 15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingSW"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingSW"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="BuildingSE" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 2.3, 15.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BuildingSE"]
+shape = SubResource("BoxShape3D_bldg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/BuildingSE"]
+mesh = SubResource("BoxMesh_bldg")
+
+[node name="StreetLampNW" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -8.5, 0.18, -8.5)
+
+[node name="LampModel" parent="Environment/StreetLampNW" instance=ExtResource("11")]
+
+[node name="SodiumLight" type="OmniLight3D" parent="Environment/StreetLampNW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.67, 0.32, 1)
+light_energy = 1.05
+omni_range = 11.5
+
+[node name="StreetLampNE" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 8.5, 0.18, -8.5)
+
+[node name="LampModel" parent="Environment/StreetLampNE" instance=ExtResource("11")]
+
+[node name="SodiumLight" type="OmniLight3D" parent="Environment/StreetLampNE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.67, 0.32, 1)
+light_energy = 1.05
+omni_range = 11.5
+
+[node name="StreetLampSW" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -8.5, 0.18, 8.5)
+
+[node name="LampModel" parent="Environment/StreetLampSW" instance=ExtResource("11")]
+
+[node name="SodiumLight" type="OmniLight3D" parent="Environment/StreetLampSW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.67, 0.32, 1)
+light_energy = 1.05
+omni_range = 11.5
+
+[node name="StreetLampSE" type="Node3D" parent="Environment" groups=["pf_entity"]]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 8.5, 0.18, 8.5)
+
+[node name="LampModel" parent="Environment/StreetLampSE" instance=ExtResource("11")]
+
+[node name="SodiumLight" type="OmniLight3D" parent="Environment/StreetLampSE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -1.2)
+light_color = Color(1, 0.67, 0.32, 1)
+light_energy = 1.05
+omni_range = 11.5
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="WreckedCar1" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -5.2, 0, -4.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/WreckedCar1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="Model" parent="Props/WreckedCar1" instance=ExtResource("8")]
+transform = Transform3D(0, 0, 4.35, 0, 4.35, 0, -4.35, 0, 0, 0, 0, 0)
+
+[node name="WreckedCar2" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(-0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, -0.422618, 5.8, 0, 4.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/WreckedCar2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="Model" parent="Props/WreckedCar2" instance=ExtResource("12")]
+transform = Transform3D(0, 0, 4.35, 0, 4.35, 0, -4.35, 0, 0, 0, 0, 0)
+
+[node name="WreckedCar3" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, -6.2, 0, 5.6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/WreckedCar3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="Model" parent="Props/WreckedCar3" instance=ExtResource("13")]
+transform = Transform3D(0, 0, 4.45, 0, 4.45, 0, -4.45, 0, 0, 0, 0, 0)
+
+[node name="WreckedCar4" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, 7.8, 0, -5.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/WreckedCar4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="Model" parent="Props/WreckedCar4" instance=ExtResource("14")]
+transform = Transform3D(0, 0, 4.25, 0, 4.25, 0, -4.25, 0, 0, 0, 0, 0)
+
+[node name="ConcreteBarrier1" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 4.6, 0, -5.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ConcreteBarrier1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/ConcreteBarrier1" instance=ExtResource("9")]
+
+[node name="ConcreteBarrier2" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 0.2, 0, -9.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ConcreteBarrier2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/ConcreteBarrier2" instance=ExtResource("9")]
+
+[node name="ConcreteBarrier3" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, -0.4, 0, 9.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ConcreteBarrier3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/ConcreteBarrier3" instance=ExtResource("9")]
+
+[node name="ConcreteBarrier4" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -9.8, 0, -0.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ConcreteBarrier4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/ConcreteBarrier4" instance=ExtResource("9")]
+
+[node name="ConcreteBarrier5" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, 9.8, 0, 0.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ConcreteBarrier5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Model" parent="Props/ConcreteBarrier5" instance=ExtResource("9")]
+
+[node name="ScrapCrate1" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -8.2, 0.18, -9.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ScrapCrate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Model" parent="Props/ScrapCrate1" instance=ExtResource("10")]
+
+[node name="ScrapCrate2" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 8.6, 0.18, 9.6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ScrapCrate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Model" parent="Props/ScrapCrate2" instance=ExtResource("10")]
+
+[node name="ScrapCrate3" type="StaticBody3D" parent="Props" groups=["pf_entity"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0, -3.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/ScrapCrate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Model" parent="Props/ScrapCrate3" instance=ExtResource("10")]

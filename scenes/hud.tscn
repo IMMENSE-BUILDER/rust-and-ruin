@@ -1,0 +1,1511 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/theme/pulp_noir_theme.tres" id="2"]
+[ext_resource type="FontVariation" path="res://assets/fonts/ui_bold.tres" id="3"]
+[ext_resource type="FontVariation" path="res://assets/fonts/ui_regular.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_health.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_scrap.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_wave.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_token.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_supply_crate.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_ammo.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_weapon_pistol.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_commander.png" id="12"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_roll_fill"]
+bg_color = Color(0.88, 0.56, 0.2, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ammo_fill"]
+bg_color = Color(0.88, 0.72, 0.24, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_panel"]
+bg_color = Color(0.06, 0.08, 0.06, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.86, 0.22, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_bar_bg"]
+bg_color = Color(0.05, 0.06, 0.05, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.45, 0.22, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_bar_fill"]
+bg_color = Color(0.38, 0.88, 0.22, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reveal_box"]
+bg_color = Color(0.06, 0.07, 0.08, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.56, 0.34, 0.18, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shop_timer"]
+bg_color = Color(0.05, 0.07, 0.09, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.86, 0.98, 0.92)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 5.0
+content_margin_right = 14.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timer_bg"]
+bg_color = Color(0.04, 0.05, 0.06, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.32, 0.36, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timer_fill"]
+bg_color = Color(0.36, 0.88, 0.98, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_soldier_comms"]
+bg_color = Color(0.05, 0.075, 0.055, 0.93)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.88, 0.44, 0.94)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_comms_portrait"]
+bg_color = Color(0.08, 0.11, 0.08, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.72, 0.38, 0.90)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_transparent"]
+
+[node name="HUD" type="Node"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+process_mode = 1
+layer = 10
+
+[node name="SafeMargin" type="MarginContainer" parent="HUDLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Root" type="Control" parent="HUDLayer/SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 154.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="StatsPanel" type="PanelContainer" parent="HUDLayer/SafeMargin/Root/TopRow"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_transparent")
+
+[node name="StatsVBox" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HpRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HpIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/HpRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HpBar" type="ProgressBar" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/HpRow"]
+custom_minimum_size = Vector2(116, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+value = 100.0
+show_percentage = false
+
+[node name="HpValue" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/HpRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+text = "100 / 100"
+horizontal_alignment = 2
+
+[node name="ScrapRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ScrapIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScrapLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.72, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 15
+text = "90 SCRAP"
+
+[node name="TokenIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TokenLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.86, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 15
+text = "0 CR"
+
+[node name="WeaponSlotsBox" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 3
+
+[node name="PrimarySlotBtn" type="Button" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox"]
+custom_minimum_size = Vector2(284, 24)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = ""
+
+[node name="HBox" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_right = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SlotTag" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn/HBox"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 11
+text = "PRI"
+
+[node name="WeaponIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn/HBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.70, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "EMPTY PRIMARY"
+text_overrun_behavior = 3
+
+[node name="AmmoLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn/HBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.80, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 11
+text = "-- / --"
+horizontal_alignment = 2
+
+[node name="SecondarySlotBtn" type="Button" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox"]
+custom_minimum_size = Vector2(284, 24)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = ""
+
+[node name="HBox" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/SecondarySlotBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_right = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SlotTag" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/SecondarySlotBtn/HBox"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 11
+text = "▸ SEC"
+
+[node name="WeaponIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/SecondarySlotBtn/HBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/SecondarySlotBtn/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "M9 PISTOL [LV1]"
+text_overrun_behavior = 3
+
+[node name="AmmoLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/SecondarySlotBtn/HBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.84, 0.44, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 11
+text = "15 / 90"
+horizontal_alignment = 2
+
+[node name="AmmoRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="AmmoIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/AmmoRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AmmoBar" type="ProgressBar" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/AmmoRow"]
+custom_minimum_size = Vector2(88, 13)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_ammo_fill")
+value = 100.0
+show_percentage = false
+
+[node name="AmmoValue" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/AmmoRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.84, 0.44, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 13
+text = "15 / 90"
+horizontal_alignment = 2
+
+[node name="RollRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RollTag" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/RollRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "JUMP [SPC]"
+
+[node name="RollBar" type="ProgressBar" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/RollRow"]
+custom_minimum_size = Vector2(88, 13)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_roll_fill")
+value = 100.0
+show_percentage = false
+
+[node name="RollStatus" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/RollRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "READY"
+horizontal_alignment = 2
+
+[node name="SpacerL" type="Control" parent="HUDLayer/SafeMargin/Root/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WavePanel" type="PanelContainer" parent="HUDLayer/SafeMargin/Root/TopRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxEmpty_transparent")
+
+[node name="WaveVBox" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="WaveTitleRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel/WaveVBox"]
+layout_mode = 2
+alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="WaveIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel/WaveVBox/WaveTitleRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WaveLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel/WaveVBox/WaveTitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.95, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
+text = "WAVE 1"
+
+[node name="WaveSubLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel/WaveVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.48, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+text = "INFECTED LEFT: 0"
+horizontal_alignment = 1
+
+[node name="PrepBtnsRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel/WaveVBox"]
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="StartWaveBtn" type="Button" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel/WaveVBox/PrepBtnsRow"]
+custom_minimum_size = Vector2(146, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "START WAVE"
+
+[node name="PrepArmoryBtn" type="Button" parent="HUDLayer/SafeMargin/Root/TopRow/WavePanel/WaveVBox/PrepBtnsRow"]
+custom_minimum_size = Vector2(132, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "3D SHOP [B]"
+
+[node name="SpacerR" type="Control" parent="HUDLayer/SafeMargin/Root/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RightStatsBox" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="ScoreLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/RightStatsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 18
+text = "SCORE 0"
+horizontal_alignment = 2
+
+[node name="KillsLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/RightStatsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.92, 0.89, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+text = "KILLS 0"
+horizontal_alignment = 2
+
+[node name="TurretCapLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/RightStatsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "TUR 0/4 | GAT 0/2 | RKT 0/2 | LSR 0/2"
+horizontal_alignment = 2
+
+[node name="DefensesLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/RightStatsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.8, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "WALLS 0/5 | WIRES 0/5"
+horizontal_alignment = 2
+
+[node name="TopCenterStack" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 156.0
+offset_bottom = 258.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BossCenter" type="CenterContainer" parent="HUDLayer/SafeMargin/Root/TopCenterStack"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BossPanel" type="PanelContainer" parent="HUDLayer/SafeMargin/Root/TopCenterStack/BossCenter"]
+visible = false
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_boss_panel")
+
+[node name="BossVBox" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root/TopCenterStack/BossCenter/BossPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="BossHeaderRow" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/TopCenterStack/BossCenter/BossPanel/BossVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="BossNameLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopCenterStack/BossCenter/BossPanel/BossVBox/BossHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.98, 0.34, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+text = "PLAGUE BEHEMOTH  [BOSS]"
+
+[node name="BossHpLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopCenterStack/BossCenter/BossPanel/BossVBox/BossHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.94, 0.90, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 13
+text = "1350 / 1350"
+horizontal_alignment = 2
+
+[node name="BossHpBar" type="ProgressBar" parent="HUDLayer/SafeMargin/Root/TopCenterStack/BossCenter/BossPanel/BossVBox"]
+custom_minimum_size = Vector2(400, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_boss_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_bar_fill")
+max_value = 1350.0
+value = 1350.0
+show_percentage = false
+
+[node name="CenterBanner" type="CenterContainer" parent="HUDLayer/SafeMargin/Root/TopCenterStack"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ToastLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopCenterStack/CenterBanner"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 19
+text = "WAVE 1 — HOLD THE INTERSECTION!"
+horizontal_alignment = 1
+
+[node name="BottomDock" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -126.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 1
+theme_override_constants/separation = 3
+
+[node name="BuildStatusLabel" type="Label" parent="HUDLayer/SafeMargin/Root/BottomDock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.80, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "SENTRY 0/4 | GATLING 0/2 | ROCKET 0/2 | LASER 0/2 | WALLS 0/5 | WIRES 0/5  |  [X] Salvage (50%)"
+horizontal_alignment = 1
+
+[node name="BuildPanel" type="PanelContainer" parent="HUDLayer/SafeMargin/Root/BottomDock"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+
+[node name="BuildHBox" type="HBoxContainer" parent="HUDLayer/SafeMargin/Root/BottomDock/BuildPanel"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="HintLabel" type="Label" parent="HUDLayer/SafeMargin/Root/BottomDock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.83, 0.8, 0.92)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "WASD: Walk | SHIFT: Run | LMB: Shoot | F: Slash | R: Reload | Q: Swap | G: Frag | SPACE: Jump | 1-8: Build | ESC: Pause"
+horizontal_alignment = 1
+
+[node name="ModalLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 20
+
+[node name="ModalSafe" type="MarginContainer" parent="ModalLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="TitleOverlay" type="CenterContainer" parent="ModalLayer/ModalSafe"]
+visible = false
+layout_mode = 2
+
+[node name="TitleCard" type="PanelContainer" parent="ModalLayer/ModalSafe/TitleOverlay"]
+custom_minimum_size = Vector2(740, 0)
+layout_mode = 2
+
+[node name="TitleVBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.63, 0.25, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 36
+text = "RUST AND RUIN"
+horizontal_alignment = 1
+
+[node name="TaglineLabel" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.84, 0.8, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+text = "Fortify the streets against the horde. Unlock Gatling, Rocket & Laser Turrets, Landmines & Heavy Barricades."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="MapSelectBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MapHeaderLabel" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/MapSelectBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.3, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 13
+text = "SELECT DEPLOYMENT ZONE"
+horizontal_alignment = 1
+
+[node name="MapButtonsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/MapSelectBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MapDescLabel" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/MapSelectBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.86, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "Abandoned asphalt crossroad with wrecked sedans, jersey barriers, and sodium streetlamps."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SurvivorSelectBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SurvivorHeaderLabel" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/SurvivorSelectBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.3, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 13
+text = "SELECT SURVIVOR & SKIN"
+horizontal_alignment = 1
+
+[node name="SurvivorRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/SurvivorSelectBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CharacterButtonsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/SurvivorSelectBox/SurvivorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.9
+theme_override_constants/separation = 8
+
+[node name="SkinButtonsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/SurvivorSelectBox/SurvivorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.3
+theme_override_constants/separation = 6
+
+[node name="SurvivorDescLabel" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/SurvivorSelectBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.88, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "LOADOUT: Male Survivor — Urban Scavenger (Olive / Charcoal / Tan)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ControlsCard" type="PanelContainer" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox"]
+layout_mode = 2
+
+[node name="ControlsList" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox/ControlsCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.88, 0.85, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "• WASD / Arrows: Move   |   Mouse + Left-Click: Aim & Fire   |   R: Reload   |   Q / Wheel: Swap Weapon
+• Space / Shift: Escape Roll (2.8s CD)   |   G / Right-Click: Throw Frag Grenade
+• Keys 1–3 & 8: Turrets (4 Sentry, 2 Gatling, 2 Rocket, 2 Laser)   |   Key X: Salvage (50% Refund)
+• Keys 4–7: Electric Wire (Max 5), Mine, Wood/Metal Barricades (Max 5)   |   Esc: Pause"
+autowrap_mode = 3
+
+[node name="BestRecordLabel" type="Label" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.3, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 13
+text = "BEST WAVE: 0   |   HIGH SCORE: 0"
+horizontal_alignment = 1
+
+[node name="DeployBtn" type="Button" parent="ModalLayer/ModalSafe/TitleOverlay/TitleCard/TitleVBox"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "DEPLOY"
+
+[node name="UpgradeOverlay" type="CenterContainer" parent="ModalLayer/ModalSafe"]
+visible = false
+layout_mode = 2
+
+[node name="UpgradePanel" type="PanelContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay"]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 2
+
+[node name="UpgradeVBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UpgradeTitle" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.65, 0.28, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
+text = "FIELD SUPPLY & ARMORY"
+
+[node name="ModalScrapIcon" type="TextureRect" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ModalScrapLbl" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.72, 0.3, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 16
+text = "75 SCRAP"
+
+[node name="ModalTokenIcon" type="TextureRect" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ModalTokenLbl" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.86, 0.98, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 16
+text = "1 TOKENS"
+
+[node name="TabsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PerkTabBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/TabsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "PERKS & WEAPONS"
+
+[node name="ArmoryTabBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/TabsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "SUPPLY CRATES & DEFENSES"
+
+[node name="PerkPanel" type="VBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="UpgradeSub" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 14
+text = "WAVE CLEARED — UPGRADE WEAPONS & SELECT FIELD PERK"
+horizontal_alignment = 1
+
+[node name="CardsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="WeaponsHeaderRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="WeaponsTitle" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/WeaponsHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.72, 0.3, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+text = "WEAPONS ARMORY — PISTOL / SMG / AR / LMG / LAUNCHER (UP TO LV 3)"
+
+[node name="WeaponsRestockBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/WeaponsHeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "RESTOCK AMMO (15)"
+
+[node name="WeaponsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MaintenanceAlertLbl" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.65, 0.28, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "PERIMETER ALERT: 0 damaged defenses"
+horizontal_alignment = 1
+
+[node name="BottomActionsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="GoCratesBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/BottomActionsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "OPEN SUPPLY CRATES & DEFENSES"
+
+[node name="WeaponsDoneBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/BottomActionsRow"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "RETURN TO PREP"
+
+[node name="ArmoryPanel" type="VBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="MaintenanceBar" type="PanelContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_reveal_box")
+
+[node name="MaintenanceRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MaintenanceInfoLbl" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.90, 0.90, 0.86, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "MAINTENANCE | TURRETS: 0/4 | WALLS/WIRE: 0"
+autowrap_mode = 3
+
+[node name="RepairTurretsBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "TURRETS OK"
+
+[node name="RepairWallsBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "WALLS OK"
+
+[node name="RepairAllBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "ALL OK"
+
+[node name="ArmoryGrid" type="GridContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="ArmoryFooterRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="RestockAmmoBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "RESTOCK +56 AMMO (15)"
+
+[node name="RestockFragBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "RESTOCK +2 FRAGS (20)"
+
+[node name="ArmoryDoneBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "BACK TO FIELD PERK"
+
+[node name="ShopOverlay" type="Control" parent="ModalLayer/ModalSafe"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ShopTopVBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ShopTopRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ShopResPanel" type="PanelContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="ShopResRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ShopHpIcon" type="TextureRect" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShopHpLabel" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.90, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+text = "100/100"
+
+[node name="ShopScrapIcon" type="TextureRect" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShopScrapLabel" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.74, 0.30, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 15
+text = "85 SCRAP"
+
+[node name="ShopCreditIcon" type="TextureRect" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShopCreditLabel" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.92, 1.0, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 15
+text = "2 CREDITS"
+
+[node name="ShopHeaderBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="ShopTitleLabel" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopHeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.32, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 18
+text = "3D SUPPLY ARMORY — WAVE 1 CLEARED"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ShopFeedbackLabel" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopHeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.94, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+text = "Hover or click any 3D item to inspect & buy with Scrap!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ShopUtilRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="ShopAmmoBtn" type="Button" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopUtilRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "AMMO (15)"
+
+[node name="ShopRepairBtn" type="Button" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopUtilRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "REPAIR ALL"
+
+[node name="ShopBottomDock" type="VBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -172.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SoldierCommsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock"]
+layout_mode = 2
+alignment = 1
+mouse_filter = 2
+
+[node name="SoldierCommsPanel" type="PanelContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_soldier_comms")
+
+[node name="CommsHBox" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="CommsPortraitBox" type="PanelContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox"]
+custom_minimum_size = Vector2(46, 54)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_comms_portrait")
+
+[node name="CommsPortrait" type="TextureRect" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox/CommsPortraitBox"]
+custom_minimum_size = Vector2(38, 46)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CommsTextVBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="CommsHeaderRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox/CommsTextVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CommsLiveDot" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox/CommsTextVBox/CommsHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.96, 0.48, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 11
+text = "● COMMS"
+
+[node name="CommsSpeakerLbl" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox/CommsTextVBox/CommsHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.76, 0.28, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 12
+text = "SGT. VANCE // FIELD COMMAND"
+
+[node name="CommsTagLbl" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox/CommsTextVBox/CommsHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.94, 0.56, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 11
+text = "[HOLD CLEARED]"
+
+[node name="CommsBodyLbl" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/SoldierCommsRow/SoldierCommsPanel/CommsHBox/CommsTextVBox"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.91, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 14
+text = "\"Outstanding hold, survivor! Gear up fast and take back this block!\""
+autowrap_mode = 3
+
+[node name="ShopBottomPanel" type="PanelContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock"]
+layout_mode = 2
+mouse_filter = 1
+
+[node name="ShopBottomRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="ShopItemIcon" type="TextureRect" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShopItemInfo" type="VBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="ShopItemTitleRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopItemInfo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ShopItemName" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopItemInfo/ShopItemTitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.90, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 17
+text = "M9 TACTICAL"
+
+[node name="ShopItemTag" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopItemInfo/ShopItemTitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.94, 0.56, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 13
+text = "EQUIPPED • LV 1/3"
+
+[node name="ShopItemStats" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopItemInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.36, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 13
+text = "DMG 26 | 286 RPM | MAG 15 | 25% AP | RLD 0.95s"
+
+[node name="ShopItemDesc" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopItemInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.80, 0.84, 0.86, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "Tritium Iron Sights — +8% Move Speed & Fast Reload"
+autowrap_mode = 3
+
+[node name="ShopActionsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="ShopPrimaryBtn" type="Button" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopActionsRow"]
+custom_minimum_size = Vector2(126, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "EQUIPPED"
+
+[node name="ShopSecondaryBtn" type="Button" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopActionsRow"]
+custom_minimum_size = Vector2(130, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "UPG LV 2 (40)"
+
+[node name="ShopPrepBtn" type="Button" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopActionsRow"]
+custom_minimum_size = Vector2(122, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "BUILD / PREP"
+
+[node name="ShopNextWaveBtn" type="Button" parent="ModalLayer/ModalSafe/ShopOverlay/ShopBottomDock/ShopBottomPanel/ShopBottomRow/ShopActionsRow"]
+custom_minimum_size = Vector2(138, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "START WAVE"
+
+[node name="PauseOverlay" type="CenterContainer" parent="ModalLayer/ModalSafe"]
+visible = false
+layout_mode = 2
+
+[node name="PauseCard" type="PanelContainer" parent="ModalLayer/ModalSafe/PauseOverlay"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="PauseVBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PauseTitle" type="Label" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.65, 0.28, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 30
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="SettingsPanel" type="PanelContainer" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+
+[node name="SettingsVBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SettingsHeader" type="Label" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.3, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="AudioRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AudioLbl" type="Label" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox/AudioRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 15
+text = "AUDIO (MUSIC & SFX)"
+
+[node name="AudioToggleBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox/AudioRow"]
+custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "ON"
+
+[node name="ShakeRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ShakeLbl" type="Label" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox/ShakeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 15
+text = "CAMERA SHAKE"
+
+[node name="ShakeToggleBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox/ShakeRow"]
+custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "ON"
+
+[node name="NoirRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NoirLbl" type="Label" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox/NoirRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 15
+text = "NOIR B&W FILTER [F9]"
+
+[node name="NoirToggleBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox/NoirRow"]
+custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "OFF"
+
+[node name="PauseHint" type="Label" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.77, 0.78, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "Press ESC anytime to pause or resume"
+horizontal_alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+text = "RESUME [ESC]"
+
+[node name="PauseRestartBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+text = "RESTART RUN"
+
+[node name="PauseMenuBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+text = "GO TO MENU"
+
+[node name="OffloadBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+text = "OFFLOAD GAME (SLEEP / 0% GPU)"
+
+[node name="GameOverOverlay" type="CenterContainer" parent="ModalLayer/ModalSafe"]
+visible = false
+layout_mode = 2
+
+[node name="OverCard" type="PanelContainer" parent="ModalLayer/ModalSafe/GameOverOverlay"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="OverVBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/GameOverOverlay/OverCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OverTitle" type="Label" parent="ModalLayer/ModalSafe/GameOverOverlay/OverCard/OverVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.28, 0.24, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 38
+text = "OVERRUN"
+horizontal_alignment = 1
+
+[node name="OverStatsLabel" type="Label" parent="ModalLayer/ModalSafe/GameOverOverlay/OverCard/OverVBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 17
+text = "WAVES SURVIVED: 1"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="OverRecordLabel" type="Label" parent="ModalLayer/ModalSafe/GameOverOverlay/OverCard/OverVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.3, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 16
+text = "BEST WAVE: 1"
+horizontal_alignment = 1
+
+[node name="RedeployBtn" type="Button" parent="ModalLayer/ModalSafe/GameOverOverlay/OverCard/OverVBox"]
+custom_minimum_size = Vector2(210, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "REDEPLOY"

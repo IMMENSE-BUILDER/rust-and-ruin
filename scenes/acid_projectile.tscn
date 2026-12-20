@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/acid_projectile.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_acid_glob"]
+shading_mode = 0
+albedo_color = Color(0.42, 0.98, 0.22, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_acid"]
+material = SubResource("StandardMaterial3D_acid_glob")
+radius = 0.22
+height = 0.44
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_puddle"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.32, 0.92, 0.18, 0.58)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_puddle"]
+material = SubResource("StandardMaterial3D_puddle")
+top_radius = 1.2
+bottom_radius = 1.25
+height = 0.04
+
+[node name="AcidProjectile" type="Node3D"]
+script = ExtResource("1")
+
+[node name="GlobMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_acid")
+cast_shadow = 0
+
+[node name="PuddleMesh" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("CylinderMesh_puddle")
+cast_shadow = 0

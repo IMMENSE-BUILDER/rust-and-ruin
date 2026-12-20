@@ -1,0 +1,128 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/maps/ruined_intersection.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/turret_base.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/models/turret_head.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/models/wire_trap.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/models/turret_gatling_head.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/models/turret_rocket_head.glb" id="19"]
+[ext_resource type="PackedScene" path="res://assets/models/landmine.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/models/barricade_wood.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/models/barricade_metal.glb" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/shop_3d.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://assets/models/turret_laser_head.glb" id="24"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reticle"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.95, 0.62, 0.22, 0.72)
+
+[sub_resource type="TorusMesh" id="TorusMesh_reticle"]
+material = SubResource("StandardMaterial3D_reticle")
+inner_radius = 0.24
+outer_radius = 0.34
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring_prev"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.28, 0.9, 0.44, 0.55)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring_prev"]
+material = SubResource("StandardMaterial3D_ring_prev")
+inner_radius = 0.85
+outer_radius = 1.05
+
+[node name="Main" type="Node3D" groups=["pf_scene"]]
+script = ExtResource("1")
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.2, 10.7)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+fov = 45.0
+far = 120.0
+
+[node name="MapContainer" type="Node3D" parent="."]
+
+[node name="ActiveMap" parent="MapContainer" instance=ExtResource("4")]
+
+[node name="Player" parent="." instance=ExtResource("2")]
+
+[node name="Shop3D" parent="." instance=ExtResource("23")]
+
+[node name="Entities" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="Entities"]
+
+[node name="Defenses" type="Node3D" parent="Entities"]
+
+[node name="Pickups" type="Node3D" parent="Entities"]
+
+[node name="BuildPreview" type="Node3D" parent="."]
+visible = false
+
+[node name="PreviewRing" type="MeshInstance3D" parent="BuildPreview"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("TorusMesh_ring_prev")
+cast_shadow = 0
+
+[node name="PreviewTurret" type="Node3D" parent="BuildPreview"]
+
+[node name="Base" parent="BuildPreview/PreviewTurret" instance=ExtResource("15")]
+
+[node name="Head" parent="BuildPreview/PreviewTurret" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+
+[node name="PreviewGatling" type="Node3D" parent="BuildPreview"]
+visible = false
+
+[node name="Base" parent="BuildPreview/PreviewGatling" instance=ExtResource("15")]
+
+[node name="Head" parent="BuildPreview/PreviewGatling" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+
+[node name="PreviewRocket" type="Node3D" parent="BuildPreview"]
+visible = false
+
+[node name="Base" parent="BuildPreview/PreviewRocket" instance=ExtResource("15")]
+
+[node name="Head" parent="BuildPreview/PreviewRocket" instance=ExtResource("19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+
+[node name="PreviewLaser" type="Node3D" parent="BuildPreview"]
+visible = false
+
+[node name="Base" parent="BuildPreview/PreviewLaser" instance=ExtResource("15")]
+
+[node name="Head" parent="BuildPreview/PreviewLaser" instance=ExtResource("24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+
+[node name="PreviewWire" type="Node3D" parent="BuildPreview"]
+
+[node name="Wire" parent="BuildPreview/PreviewWire" instance=ExtResource("17")]
+
+[node name="PreviewMine" type="Node3D" parent="BuildPreview"]
+visible = false
+
+[node name="Mine" parent="BuildPreview/PreviewMine" instance=ExtResource("20")]
+
+[node name="PreviewWoodBarricade" type="Node3D" parent="BuildPreview"]
+visible = false
+
+[node name="Wood" parent="BuildPreview/PreviewWoodBarricade" instance=ExtResource("21")]
+
+[node name="PreviewMetalBarricade" type="Node3D" parent="BuildPreview"]
+visible = false
+
+[node name="Metal" parent="BuildPreview/PreviewMetalBarricade" instance=ExtResource("22")]
+
+[node name="AimReticle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -4)
+visible = false
+mesh = SubResource("TorusMesh_reticle")
+cast_shadow = 0
+
+[node name="HUD" parent="." instance=ExtResource("3")]
