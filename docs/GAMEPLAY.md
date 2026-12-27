@@ -27,14 +27,16 @@
 Firearms and armor are bought at **Level 1** and upgraded to Levels 2 and 3 with Scrap in the armory. Turrets, traps and barricades always deploy at full power. Set `STARTING_ITEM_LEVEL` in `scripts/game_state.gd` to `3` to sell everything fully upgraded.
 
 ### Firearms
-- **Tactical Pistol** *(Secondary)* — Fast handling, accurate suppressor + laser sight profile.
-- **SMG** *(Primary)* — High fire rate, 50-round mag, mobile close-quarters shredder.
-- **Assault Rifle** *(Primary)* — Balanced damage, armor penetration, and accuracy.
-- **LMG** *(Primary)* — Heavy suppression fire with knockback and deep magazine.
-- **Rocket Launcher** *(Primary)* — High splash damage and full armor bypass against Brutes/Juggernauts.
+- **Tactical Pistol** *(Secondary)* — Precision: shots through the center of an enemy, or into the back of an armored one, crit for +60%.
+- **SMG** *(Primary)* — High fire rate shredder: +35% damage within 4 m, fading to -20% past 11 m.
+- **Shotgun** *(Primary)* — Eight pellets per shell with heavy flinch and knockback; fades past 4.5 m.
+- **Assault Rifle** *(Primary)* — Burst fire: the first three shots after a short pause have no spread and deal +25% damage.
+- **LMG** *(Primary)* — Suppression: hits slow the infected by 22% (heavies by 10%).
+- **Rocket Launcher** *(Primary)* — High splash damage; blasts shatter armor plates at 4x speed.
 
 ### Melee & Ordnance
 - **Back-Carried Katana (`F`)** — 3-hit frontal combo (Forehand -> Backhand -> Heavy Cross-Cleave) restricted to a ~120° forward cone with strong knockback and brief escape speed burst on Hit 3.
+- **Perfect Dodge (`Space`)** — Jumping within 0.18 s before a hit lands slows time for half a second and readies the heavy finisher.
 - **Frag Grenade (`RMB` / `G`)** — High-explosive area blast (cap 6, restockable for 10 Scrap).
 
 ### Deployable Defenses (Direct Purchase, Free Deployment)
@@ -55,5 +57,5 @@ Firearms and armor are bought at **Level 1** and upgraded to Levels 2 and 3 with
 - **Shambler & Runner:** Fast flankers and horde swarmers.
 - **Acid Spitter:** Ranged corrosive projectile attacker.
 - **Bloater:** Detonates in a toxic blast when close to the player or defenses.
-- **Brute, Juggernaut & Siege Crusher:** Heavily armored elites with directional frontal armor and smash/charge attacks.
+- **Brute, Juggernaut & Siege Crusher:** Heavily armored elites with directional frontal armor and smash/charge attacks. Blocked shots spark and thud but wear the plates down; once they crack off, shots deal full damage. Turrets wear plates at half speed.
 - **Plague Behemoth (Boss):** Massive boss with area slam telegraphs and minion summons.

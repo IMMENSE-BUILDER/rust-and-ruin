@@ -4,6 +4,7 @@ var velocity: Vector3 = Vector3.ZERO
 var damage: float = 82.0
 var splash_radius: float = 3.0
 var ap_ratio: float = 0.85
+var weapon: String = ""
 var lifetime: float = 1.2
 var knockback_strength: float = 0.0
 
@@ -84,7 +85,7 @@ func _explode(pos: Vector3) -> void:
 				dir = velocity.normalized()
 			var push_dir := dir.normalized()
 			if enemy.has_method("take_hit"):
-				enemy.take_hit(damage * falloff, push_dir, ap_ratio, true)
+				enemy.take_hit(damage * falloff, push_dir, ap_ratio, true, weapon)
 			if knockback_strength > 0.0 and enemy.has_method("apply_knockback"):
 				enemy.apply_knockback(push_dir, knockback_strength * falloff)
 

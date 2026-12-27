@@ -32,12 +32,13 @@ const DECK_Y := 0.26
 const ITEM_LAYOUT := {
 	# Back arc — Weapons, Wearables & Frag Grenade (displayed on rear armory counter & racks)
 	"pistol": {"pos": Vector3(-4.00, DECK_Y, -1.35), "h": 0.96, "item_y": 1.44, "scale": 1.65, "back": true},
-	"smg": {"pos": Vector3(-2.95, DECK_Y, -2.02), "h": 0.96, "item_y": 1.44, "scale": 1.58, "back": true},
-	"ar": {"pos": Vector3(-1.80, DECK_Y, -2.48), "h": 0.96, "item_y": 1.44, "scale": 1.44, "back": true},
-	"lmg": {"pos": Vector3(-0.62, DECK_Y, -2.74), "h": 0.96, "item_y": 1.44, "scale": 1.30, "back": true},
-	"launcher": {"pos": Vector3(0.62, DECK_Y, -2.74), "h": 0.96, "item_y": 1.44, "scale": 1.34, "back": true},
-	"tactical_jacket": {"pos": Vector3(1.82, DECK_Y, -2.46), "h": 0.96, "item_y": 1.08, "scale": 1.08, "back": true},
-	"heavy_armor": {"pos": Vector3(2.96, DECK_Y, -1.98), "h": 0.96, "item_y": 1.08, "scale": 1.04, "back": true},
+	"smg": {"pos": Vector3(-3.09, DECK_Y, -1.94), "h": 0.96, "item_y": 1.44, "scale": 1.58, "back": true},
+	"shotgun": {"pos": Vector3(-2.09, DECK_Y, -2.38), "h": 0.96, "item_y": 1.44, "scale": 1.40, "back": true},
+	"ar": {"pos": Vector3(-1.07, DECK_Y, -2.67), "h": 0.96, "item_y": 1.44, "scale": 1.44, "back": true},
+	"lmg": {"pos": Vector3(-0.00, DECK_Y, -2.77), "h": 0.96, "item_y": 1.44, "scale": 1.30, "back": true},
+	"launcher": {"pos": Vector3(1.08, DECK_Y, -2.66), "h": 0.96, "item_y": 1.44, "scale": 1.34, "back": true},
+	"tactical_jacket": {"pos": Vector3(2.11, DECK_Y, -2.36), "h": 0.96, "item_y": 1.08, "scale": 1.08, "back": true},
+	"heavy_armor": {"pos": Vector3(3.10, DECK_Y, -1.90), "h": 0.96, "item_y": 1.08, "scale": 1.04, "back": true},
 	"grenade": {"pos": Vector3(4.00, DECK_Y, -1.32), "h": 0.96, "item_y": 1.42, "scale": 2.25, "back": true},
 	# Front arc — Turrets, Traps & Barricades (displayed on front reinforced equipment pallets)
 	"sentry": {"pos": Vector3(-3.90, DECK_Y, 0.78), "h": 0.46, "item_y": 0.56, "scale": 0.65, "back": false},
@@ -311,7 +312,7 @@ func _build_shop_geometry() -> void:
 		_add_struct_box(_booth_root, Vector3(0.46, 0.14, 0.04), f_pos + Vector3(0.0, -0.05, -0.12), flood_lens_mat, Vector3(28.0, 0.0, 0.0), false)
 
 	# Continuous Rear Weapon & Gear Display Counter + Pegboard Racks behind back-arc items
-	var back_ids := ["pistol", "smg", "ar", "lmg", "launcher", "tactical_jacket", "heavy_armor", "grenade"]
+	var back_ids := ["pistol", "smg", "shotgun", "ar", "lmg", "launcher", "tactical_jacket", "heavy_armor", "grenade"]
 	for i in range(back_ids.size()):
 		var b_pos: Vector3 = ITEM_LAYOUT[back_ids[i]]["pos"]
 		var next_pos: Vector3 = ITEM_LAYOUT[back_ids[mini(i + 1, back_ids.size() - 1)]]["pos"]
@@ -543,7 +544,7 @@ func _rebuild_pedestal_model(item_id: String) -> void:
 		var sight_col: Color = sk.get("sight", Color(0.96, 0.62, 0.18))
 		var holder := Node3D.new()
 		# Center weapon horizontally around origin
-		var z_off := 0.26 if item_id == "lmg" else (0.22 if item_id == "launcher" else (0.20 if item_id == "ar" else 0.12))
+		var z_off := 0.26 if item_id == "lmg" else (0.22 if item_id == "launcher" else (0.20 if (item_id == "ar" or item_id == "shotgun") else 0.12))
 		holder.position = Vector3(0.0, 0.02, z_off)
 		holder.rotation_degrees = Vector3(12.0, -35.0, 0.0)
 		pivot.add_child(holder)
@@ -1003,7 +1004,7 @@ func _process(delta: float) -> void:
 			var ap: Dictionary = _pedestals[active_id]
 			var aroot: Node3D = ap["root"]
 			var a_info := GameState.get_shop_item_info(active_id)
-			var y_off := 0.96 if (GameState.ARMOR_CATALOG.has(active_id) or active_id == "pistol" or active_id == "smg" or active_id == "ar" or active_id == "lmg" or active_id == "launcher" or active_id == "grenade" or active_id == "sentry" or active_id == "gatling" or active_id == "rocket" or active_id == "laser") else 0.72
+			var y_off := 0.96 if (GameState.ARMOR_CATALOG.has(active_id) or GameState.WEAPON_CATALOG.has(active_id) or active_id == "grenade" or active_id == "sentry" or active_id == "gatling" or active_id == "rocket" or active_id == "laser") else 0.72
 			var target_lpos := aroot.position + Vector3(0.0, float(ap["base_y"]) + y_off, 0.0)
 			if not _inspect_label_3d.visible:
 				_inspect_label_3d.position = target_lpos

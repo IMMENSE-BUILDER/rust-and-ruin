@@ -1,7 +1,7 @@
 extends Node
 ## Headless end-to-end check of the core loop. Run with tests/run_smoke_test.sh.
 
-const PATH_TIMEOUT_TICKS := 1500
+const PATH_TIMEOUT_TICKS := 2100
 const INFECTED := preload("res://scripts/infected.gd")
 const BULLET_SCENE := preload("res://scenes/bullet.tscn")
 
@@ -45,6 +45,12 @@ func _run() -> void:
 	await _test_skins()
 	await _test_knockback()
 	await _test_tungsten_core()
+	await _test_weapon_roles()
+	await _test_armor_break()
+	await _test_perfect_dodge()
+	await _test_hit_stop()
+	await _test_clear_during_death_fall()
+	await _test_adaptive_audio()
 	await _test_pathing()
 
 	print("SMOKE TEST %s (%d failures)" % ["PASSED" if _failures == 0 else "FAILED", _failures])
@@ -309,6 +315,173 @@ func _test_tungsten_core() -> void:
 		enemy.free()
 
 
+## Fires one bullet at a still enemy and returns the damage it took.
+func _shoot_enemy(enemy: Node3D, weapon: String, distance: float, side: float = 0.0, from_behind: bool = false) -> float:
+	var facing := -enemy.global_transform.basis.z * (-1.0 if from_behind else 1.0)
+	var lateral := facing.cross(Vector3.UP) * side
+	var hp_before: float = enemy.hp
+	var bullet := BULLET_SCENE.instantiate()
+	_main.add_child(bullet)
+	bullet.weapon = weapon
+	bullet.setup(enemy.global_position + facing * distance + lateral + Vector3.UP * 0.8, -facing, 60.0, 10.0)
+	await _ticks(15)
+	return hp_before - enemy.hp
+
+
+func _spawn_target(kind: int) -> Node3D:
+	for e in _enemies():
+		e.free()
+	_main.player.global_position = Vector3(0.0, 0.0, 14.0)
+	var enemy: Node3D = _main._spawn_infected(kind, Vector3(0.0, 0.0, 2.0))
+	enemy.rotation.y = PI
+	enemy.move_speed = 0.0
+	enemy.max_hp = 2000.0
+	enemy.hp = 2000.0
+	await _ticks(2)
+	return enemy
+
+
+func _test_weapon_roles() -> void:
+	await _prepare_arena()
+	var enemy: Node3D = await _spawn_target(INFECTED.Kind.SHAMBLER)
+	_check(is_equal_approx(await _shoot_enemy(enemy, "pistol", 3.0), 16.0), "centered pistol shots crit")
+	_check(is_equal_approx(await _shoot_enemy(enemy, "pistol", 3.0, 0.25), 10.0), "off-center pistol shots do not crit")
+	_check(await _shoot_enemy(enemy, "smg", 2.0) > await _shoot_enemy(enemy, "smg", 9.0) + 2.0, "SMG hits harder up close")
+	_check(await _shoot_enemy(enemy, "shotgun", 2.0) > await _shoot_enemy(enemy, "shotgun", 8.0) + 2.0, "shotgun falls off with range")
+	await _shoot_enemy(enemy, "lmg", 3.0)
+	_check(enemy._slow_factor < 1.0, "LMG hits slow enemies")
+	enemy = await _spawn_target(INFECTED.Kind.BRUTE)
+	_check(is_equal_approx(await _shoot_enemy(enemy, "pistol", 3.0, 0.0, true), 16.0), "pistol crits armored enemies from behind")
+	enemy.free()
+
+	var player: Node3D = _main.player
+	player.global_position = Vector3(0.0, 0.0, 6.0)
+	GameState.scrap = 500
+	_check(GameState.buy_weapon("shotgun") and GameState.equipped_weapon_id == "shotgun", "shotgun can be bought and equipped")
+	GameState.buy_weapon("ar")
+	for wid in ["pistol", "pistol", "pistol", "pistol", "ar"]:
+		GameState.equipped_weapon_id = wid
+		player._fire_weapon(GameState.get_weapon_stats(wid))
+	_check(player._burst_shots == 0, "swapping to the rifle starts a fresh burst")
+	GameState.equip_weapon("shotgun")
+	var ammo := GameState.player_mag_ammo
+	player._fire_weapon(GameState.get_weapon_stats("shotgun"))
+	var pellets := 0
+	for child in _main.get_children():
+		if child.get("weapon") == "shotgun":
+			pellets += 1
+	_check(pellets == 8 and GameState.player_mag_ammo == ammo - 1, "one shell fires eight pellets")
+
+
+func _test_armor_break() -> void:
+	for kind in INFECTED.PLATE_MESHES:
+		var enemy: Node3D = await _spawn_target(kind)
+		var blocked: float = await _shoot_enemy(enemy, "ar", 3.0)
+		enemy._charge_windup = 0.0
+		_check(blocked < 6.0, "kind %d armor blocks frontal shots" % kind)
+		var plate_before: float = enemy._plate_hp
+		enemy.take_hit(10.0, Vector3.FORWARD, 1.0, true)
+		_check(is_equal_approx(plate_before - enemy._plate_hp, 5.0), "piercing defenses wear kind %d armor" % kind)
+		var mesh_name: String = INFECTED.PLATE_MESHES[kind][0]
+		enemy.take_hit(enemy._plate_hp / 4.0 + 1.0, Vector3.FORWARD, 1.0, true, "launcher")
+		_check(enemy._plate_hp == 0.0 and enemy.find_child(mesh_name, true, false) == null, "launcher breaks kind %d armor off" % kind)
+		var hp_before: float = enemy.hp
+		enemy.take_hit(10.0, enemy.global_transform.basis.z, 0.25)
+		_check(is_equal_approx(hp_before - enemy.hp, 10.0), "kind %d takes full damage once broken" % kind)
+		enemy.free()
+
+
+func _test_perfect_dodge() -> void:
+	var player: Node3D = _main.player
+	await _prepare_arena()
+	await _ticks(60)
+	var hp := GameState.player_hp
+	player.invuln_timer = 0.0
+	player._start_jump()
+	player.take_hit(5.0, false)
+	_check(Engine.time_scale == 1.0, "acid puddles do not count as a perfect dodge")
+	player.take_hit(20.0)
+	_check(GameState.player_hp == hp and Engine.time_scale < 1.0, "a last-moment dodge slows time")
+	_check(player._sword_combo_step == 2 and player._sword_cooldown == 0.0, "a perfect dodge readies the sword finisher")
+	await get_tree().create_timer(0.8, true, false, true).timeout
+	for i in range(60):
+		await get_tree().process_frame
+	_check(Engine.time_scale == 1.0, "time returns to normal")
+	player.invuln_timer = 0.0
+	player._start_jump()
+	await _ticks(15)
+	player.take_hit(20.0)
+	_check(Engine.time_scale == 1.0, "a late dodge is not perfect")
+	player.invuln_timer = 0.3
+	player._start_jump()
+	player.take_hit(20.0)
+	_check(Engine.time_scale == 1.0, "damage immunity does not grant a perfect dodge")
+	await _ticks(60)
+	player.invuln_timer = 0.05
+	player._start_jump()
+	await _ticks(6)
+	player.take_hit(20.0)
+	_check(Engine.time_scale < 1.0, "a dodge counts once leftover immunity has expired")
+	for i in range(60):
+		await get_tree().process_frame
+
+
+func _test_hit_stop() -> void:
+	await _prepare_arena()
+	for source in ["", "ar"]:
+		var enemy: Node3D = await _spawn_target(INFECTED.Kind.BRUTE)
+		enemy.take_hit(99999.0, Vector3.FORWARD, 1.0, true, source)
+		_check((Engine.time_scale < 1.0) == (source != ""), "heavy kill hit-stop only follows the player's own hits (%s)" % ("defense" if source == "" else source))
+		for i in range(40):
+			await get_tree().process_frame
+	await get_tree().physics_frame
+	CombatFeel.hit_stop(0.06)
+	var frozen_frames := 0
+	while Engine.time_scale < 1.0 and frozen_frames < 30:
+		await get_tree().process_frame
+		frozen_frames += 1
+	_check(frozen_frames >= 3 and frozen_frames <= 6, "a 60 ms hit-stop lasts about four frames (%d)" % frozen_frames)
+	for i in range(30):
+		await get_tree().process_frame
+	var shocked: Node3D = await _spawn_target(INFECTED.Kind.BRUTE)
+	shocked.take_hit(5.0, Vector3.FORWARD, 1.0, true, "ar")
+	shocked.hp = 0.5
+	shocked.apply_electric_shock(3.0, 500.0, 0.5)
+	await _ticks(3)
+	_check(not is_instance_valid(shocked) and Engine.time_scale == 1.0, "Shock Wire kills do not hit-stop")
+	GameState.combat_intensity = 0.0
+	CombatFeel.hit_stop(0.07)
+	_check(Engine.time_scale == 1.0, "impact effects can be turned off")
+	GameState.combat_intensity = 1.0
+
+
+func _test_clear_during_death_fall() -> void:
+	await _prepare_arena()
+	for kind in [INFECTED.Kind.SHAMBLER, INFECTED.Kind.BLOATER]:
+		_main._spawn_infected(kind, Vector3(0.0, 0.0, -9.0)).take_hit(99999.0, Vector3.FORWARD, 1.0, true)
+	await _ticks(2)
+	for body in get_tree().get_nodes_in_group("death_fx"):
+		body.free()
+	# The test runner fails on any engine error a leftover animation would log here.
+	await _ticks(30)
+
+
+func _test_adaptive_audio() -> void:
+	await _prepare_arena()
+	_check(_main._get_threat_level() == 0.0, "an empty street is calm")
+	_main._spawn_infected(INFECTED.Kind.SHAMBLER, Vector3(0.0, 0.0, -9.0))
+	var light: float = _main._get_threat_level()
+	_main._spawn_infected(INFECTED.Kind.BEHEMOTH, Vector3(0.0, 0.0, -12.0))
+	_check(light > 0.0 and light < 0.5 and _main._get_threat_level() == 1.0, "threat rises with the horde and peaks on a boss")
+	_main.player.invuln_timer = 5.0
+	for i in range(60):
+		# A randomly placed pickup may heal the player.
+		GameState.player_hp = GameState.player_max_hp * 0.2
+		await _ticks(1)
+	_check(AudioManager._low_health_duck > 0.9, "low health ducks the music")
+	GameState.player_hp = GameState.player_max_hp
+
+
 func _test_pathing() -> void:
 	for map_id in GameState.MAP_ORDER:
 		GameState.set_selected_map(map_id)
@@ -320,8 +493,9 @@ func _test_pathing() -> void:
 				e.free()
 			for gate in _main._get_spawn_gates():
 				for offset in [-1.5, -0.5, 0.5, 1.5]:
+					var kind: int = {-1.5: INFECTED.Kind.JUGGERNAUT, 1.5: INFECTED.Kind.BRUTE}.get(offset, INFECTED.Kind.SHAMBLER)
 					var spread := Vector3(offset, 0, 0) if absf(gate.x) < 1.0 else Vector3(0, 0, offset)
-					_main._spawn_infected(0, gate + spread)
+					_main._spawn_infected(kind, gate + spread)
 			var arrived := {}
 			var spawned := _enemies().size()
 			for e in _enemies():
@@ -331,10 +505,10 @@ func _test_pathing() -> void:
 				_main.player.invuln_timer = 1.0
 				await get_tree().physics_frame
 				for e in _enemies():
-					if e.global_position.distance_to(goal) < 2.0:
+					if e.global_position.distance_to(goal) < 2.4:
 						arrived[e.get_instance_id()] = true
 				if arrived.size() == spawned:
 					break
 			total += spawned
 			stuck += spawned - arrived.size()
-		_check(stuck == 0, "%s: %d of %d walkers reached the player" % [map_id, total - stuck, total])
+		_check(stuck == 0, "%s: %d of %d enemies reached the player" % [map_id, total - stuck, total])

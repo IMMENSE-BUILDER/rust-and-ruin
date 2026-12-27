@@ -1242,7 +1242,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 15
-text = "CAMERA SHAKE"
+text = "IMPACT FX"
 
 [node name="ShakeToggleBtn" type="Button" parent="ModalLayer/ModalSafe/PauseOverlay/PauseCard/PauseVBox/SettingsPanel/SettingsVBox/ShakeRow"]
 custom_minimum_size = Vector2(96, 36)

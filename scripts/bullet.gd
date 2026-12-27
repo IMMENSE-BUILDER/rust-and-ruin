@@ -1,15 +1,19 @@
 extends Node3D
 
+const CRIT_MULT := 1.6
+
 var velocity: Vector3 = Vector3.ZERO
 var damage: float = 28.0
 var ap_ratio: float = 0.25
 var lifetime: float = 0.95
 var from_turret: bool = false
+var weapon: String = ""
 var knockback: float = 0.0
 var impact_color: Color = Color(0.85, 0.22, 0.16)
 var impact_count: int = 5
 
 var _age: float = 0.0
+var _origin: Vector3 = Vector3.ZERO
 var _spark_scene: PackedScene
 
 @onready var tracer_mesh: MeshInstance3D = $TracerMesh
@@ -46,6 +50,7 @@ func setup(
 	max_life: float = 0.95
 ) -> void:
 	global_position = origin
+	_origin = origin
 	var flat_dir := Vector3(dir.x, 0.0, dir.z).normalized()
 	if flat_dir.length_squared() < 0.001:
 		flat_dir = Vector3.FORWARD
@@ -83,7 +88,14 @@ func _physics_process(delta: float) -> void:
 			var collider: Object = hit["collider"]
 			if collider and collider.has_method("take_hit"):
 				var shot_dir := velocity.normalized()
-				var blocked: bool = collider.take_hit(damage, shot_dir, ap_ratio, from_turret and ap_ratio >= 1.0)
+				var crit: bool = weapon == "pistol" and collider.has_method("is_weak_point_hit") and collider.is_weak_point_hit(hit_pos, shot_dir)
+				var dealt := damage * _range_multiplier(_origin.distance_to(hit_pos)) * (CRIT_MULT if crit else 1.0)
+				var blocked: bool = collider.take_hit(dealt, shot_dir, ap_ratio, from_turret and ap_ratio >= 1.0, weapon)
+				if weapon == "lmg" and collider.has_method("apply_suppression"):
+					collider.apply_suppression()
+				if crit:
+					AudioManager.play_sfx("crit", -7.0, 0.05, 60)
+					_spawn_spark(hit_pos, hit_norm, Color(1.0, 0.95, 0.55), 9, 1.7)
 				if knockback > 0.0 and collider.has_method("apply_knockback"):
 					collider.apply_knockback(shot_dir, knockback * (0.45 if blocked else 1.0))
 				if blocked:
@@ -97,6 +109,15 @@ func _physics_process(delta: float) -> void:
 			return
 
 	global_position = next_pos
+
+
+func _range_multiplier(distance: float) -> float:
+	match weapon:
+		"smg":
+			return remap(clampf(distance, 4.0, 11.0), 4.0, 11.0, 1.35, 0.80)
+		"shotgun":
+			return remap(clampf(distance, 4.5, 10.0), 4.5, 10.0, 1.0, 0.40)
+	return 1.0
 
 
 func _spawn_spark(pos: Vector3, normal: Vector3, color: Color, count: int, speed_mult: float = 1.0) -> void:

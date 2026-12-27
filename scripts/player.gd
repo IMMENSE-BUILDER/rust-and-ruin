@@ -23,6 +23,9 @@ const SWORD_COMBO_RESET_TIME := 1.15
 const JUMP_VELOCITY := 8.8
 const JUMP_GRAVITY := 25.0
 const JUMP_COOLDOWN := 0.85
+const PERFECT_DODGE_WINDOW := 0.18
+const BURST_RESET_TIME := 0.25
+const BURST_LENGTH := 3
 
 @onready var model_root: Node3D = $ModelRoot
 @onready var muzzle_marker: Marker3D = $ModelRoot/MuzzleMarker
@@ -93,6 +96,12 @@ var _sword_slash_timer: float = 0.0
 var _sword_slash_duration: float = 0.20
 var _sword_cooldown: float = 0.0
 var _sword_combo_step: int = 0
+var _perfect_dodge_t: float = 0.0
+# Immunity left over from before the jump; hits it absorbs are not dodges.
+var _prior_immunity_t: float = 0.0
+var _since_shot: float = 1.0
+var _burst_shots: int = 0
+var _burst_weapon: String = ""
 var _sword_current_step: int = 0
 var _sword_combo_reset_timer: float = 0.0
 var _sword_escape_boost_timer: float = 0.0
@@ -270,6 +279,7 @@ func _rebuild_back_sword_visual() -> void:
 	_active_sword_rig = SwordVFX.build_active_slash_sword(model_root, accent_col)
 	_set_sword_drawn(_sword_slash_timer > 0.0)
 	if is_instance_valid(survivor_mesh):
+		SurvivorSkin.mark_gear(model_root)
 		_meshes = RigHelper.collect_meshes(survivor_mesh)
 
 
@@ -280,6 +290,7 @@ func _rebuild_armor_visual() -> void:
 	var lv := GameState.get_armor_level(aid) if aid != "" else 1
 	ArmorVisuals.build_armor(_torso_pivot, aid, lv, false)
 	if is_instance_valid(survivor_mesh):
+		SurvivorSkin.mark_gear(model_root)
 		_meshes = RigHelper.collect_meshes(survivor_mesh)
 
 
@@ -307,12 +318,15 @@ func _rebuild_weapon_visual() -> void:
 			_weapon_base_pos = Vector3(0.08, 0.40, -0.22)
 		"lmg":
 			_weapon_base_pos = Vector3(0.10, 0.34, -0.22)
+		"shotgun":
+			_weapon_base_pos = Vector3(0.09, 0.37, -0.22)
 		"launcher":
 			_weapon_base_pos = Vector3(0.09, 0.36, -0.22)
 		_:
 			_weapon_base_pos = Vector3(0.08, 0.38, -0.24)
 	_weapon_pivot.position = _weapon_base_pos
 	if is_instance_valid(survivor_mesh):
+		SurvivorSkin.mark_gear(model_root)
 		_meshes = RigHelper.collect_meshes(survivor_mesh)
 	var st := GameState.get_weapon_stats(wid, lv)
 	_weapon_flash_scale = float(st.get("flash_scale", 1.0))
@@ -437,6 +451,9 @@ func _physics_process(delta: float) -> void:
 		GameState.grenade_cooldown = maxf(0.0, GameState.grenade_cooldown - delta)
 	if _recoil_kick > 0.0:
 		_recoil_kick = move_toward(_recoil_kick, 0.0, delta * 13.0)
+	_since_shot += delta
+	_perfect_dodge_t = maxf(0.0, _perfect_dodge_t - delta)
+	_prior_immunity_t = maxf(0.0, _prior_immunity_t - delta)
 	if _throw_anim_t > 0.0:
 		_throw_anim_t = maxf(0.0, _throw_anim_t - delta)
 	if _land_squash > 0.0:
@@ -961,6 +978,8 @@ func _start_jump() -> void:
 	_jump_y = 0.02
 	_takeoff_stretch = 1.0
 	_jump_cooldown_left = maxf(0.25, JUMP_COOLDOWN * GameState.jump_cooldown_mult)
+	_perfect_dodge_t = PERFECT_DODGE_WINDOW
+	_prior_immunity_t = invuln_timer
 	invuln_timer = maxf(invuln_timer, 0.34 + GameState.jump_invuln_bonus)
 	var root_scene := get_tree().current_scene
 	if root_scene:
@@ -987,8 +1006,17 @@ func _fire_weapon(w_stats: Dictionary) -> void:
 	dir.y = 0.0
 	dir = dir.normalized()
 
+	var wid := GameState.equipped_weapon_id
 	var spread_deg := float(w_stats.get("spread_deg", 1.5))
-	if spread_deg > 0.01:
+	var damage := float(w_stats.get("damage", GameState.player_damage))
+	_burst_shots = 0 if wid != _burst_weapon or _since_shot > BURST_RESET_TIME + fire_cooldown else _burst_shots + 1
+	_burst_weapon = wid
+	_since_shot = 0.0
+	if wid == "ar" and _burst_shots < BURST_LENGTH:
+		spread_deg = 0.0
+		damage *= 1.25
+	var pellets := int(w_stats.get("pellets", 1))
+	if spread_deg > 0.01 and pellets == 1:
 		var spread_rad := deg_to_rad(spread_deg)
 		dir = dir.rotated(Vector3.UP, randf_range(-spread_rad, spread_rad)).normalized()
 
@@ -996,6 +1024,7 @@ func _fire_weapon(w_stats: Dictionary) -> void:
 	if is_launcher:
 		var rocket := ROCKET_SCENE.instantiate()
 		get_tree().current_scene.add_child(rocket)
+		rocket.weapon = "launcher"
 		rocket.setup(
 			spawn_pos,
 			dir,
@@ -1009,21 +1038,29 @@ func _fire_weapon(w_stats: Dictionary) -> void:
 		var back_pos := global_position + Vector3(0.0, 1.05, 0.0) - dir * 0.55
 		RigHelper.spawn_dust_burst(get_tree().current_scene, back_pos, Color(0.68, 0.64, 0.58), 6, 3.2, 0.28, 0.10)
 	else:
-		var bullet := BULLET_SCENE.instantiate()
-		get_tree().current_scene.add_child(bullet)
-		bullet.setup(
-			spawn_pos,
-			dir,
-			float(w_stats.get("bullet_speed", 48.0)),
-			float(w_stats.get("damage", GameState.player_damage)),
-			false,
-			float(w_stats.get("ap_ratio", 0.25)),
-			float(w_stats.get("knockback", 0.0)),
-			w_stats.get("tracer_color", Color(1.0, 0.78, 0.34, 1.0)),
-			w_stats.get("tracer_size", Vector3(0.07, 0.07, 0.55)),
-			w_stats.get("impact_color", Color(0.85, 0.22, 0.16)),
-			int(w_stats.get("impact_count", 5))
-		)
+		for pellet in range(pellets):
+			var shot_dir := dir
+			if pellets > 1:
+				# Even fan with a little jitter, so close shots reliably land most pellets.
+				var fan := lerpf(-1.0, 1.0, float(pellet) / float(pellets - 1)) + randf_range(-0.12, 0.12)
+				shot_dir = dir.rotated(Vector3.UP, deg_to_rad(spread_deg) * fan)
+			var bullet := BULLET_SCENE.instantiate()
+			get_tree().current_scene.add_child(bullet)
+			bullet.weapon = wid
+			bullet.setup(
+				spawn_pos,
+				shot_dir,
+				float(w_stats.get("bullet_speed", 48.0)),
+				damage,
+				false,
+				float(w_stats.get("ap_ratio", 0.25)),
+				float(w_stats.get("knockback", 0.0)),
+				w_stats.get("tracer_color", Color(1.0, 0.78, 0.34, 1.0)),
+				w_stats.get("tracer_size", Vector3(0.07, 0.07, 0.55)),
+				w_stats.get("impact_color", Color(0.85, 0.22, 0.16)),
+				int(w_stats.get("impact_count", 5)),
+				float(w_stats.get("max_range", 11.0)) / float(w_stats.get("bullet_speed", 46.0)) if pellets > 1 else 0.95
+			)
 
 	_recoil_kick = float(w_stats.get("recoil_kick", 1.0))
 	var f_scale := float(w_stats.get("flash_scale", 1.0))
@@ -1112,8 +1149,23 @@ func _spawn_dropped_mag() -> void:
 	)
 
 
-func take_hit(amount: float) -> void:
-	if _dead or invuln_timer > 0.0:
+func _on_perfect_dodge() -> void:
+	_perfect_dodge_t = 0.0
+	# The next slash is the heavy finisher.
+	_sword_cooldown = 0.0
+	_sword_combo_step = 2
+	_sword_combo_reset_timer = 2.0
+	CombatFeel.slow_motion(0.5)
+	AudioManager.play_sfx("perfect_dodge", -2.0, 0.03)
+	PulpNoirTheme.spawn_comic_popup(global_position + Vector3(0.0, 2.1, 0.0), "PERFECT!", Color(0.42, 0.92, 1.0), 1.1)
+
+
+func take_hit(amount: float, dodgeable: bool = true) -> void:
+	if _dead:
+		return
+	if invuln_timer > 0.0:
+		if dodgeable and _perfect_dodge_t > 0.0 and _prior_immunity_t <= 0.0 and GameState.phase == GameState.Phase.PLAYING:
+			_on_perfect_dodge()
 		return
 	if GameState.phase != GameState.Phase.PLAYING and GameState.phase != GameState.Phase.PREP:
 		return
@@ -1205,6 +1257,7 @@ func try_sword_slash() -> bool:
 	var hit_radius := SWORD_HEAVY_RADIUS if is_heavy else SWORD_SLASH_RADIUS
 	var slash_dmg := 80.0 if is_heavy else (58.0 if _sword_current_step == 1 else 52.0)
 	var knock_str := 3.6 if is_heavy else (2.8 if _sword_current_step == 1 else 2.5)
+	var weapon_name := "sword_heavy" if is_heavy else "sword"
 
 	var scene_root := get_tree().current_scene
 	if scene_root:
@@ -1227,7 +1280,7 @@ func try_sword_slash() -> bool:
 		if slash_dir.dot(push_dir) < SWORD_CONE_MIN_DOT:
 			continue
 		if en.has_method("take_hit"):
-			en.take_hit(slash_dmg, push_dir, 0.72, is_heavy)
+			en.take_hit(slash_dmg, push_dir, 0.72, is_heavy, weapon_name)
 		if en.has_method("apply_knockback"):
 			en.apply_knockback(push_dir, knock_str)
 		if scene_root:
@@ -1235,6 +1288,8 @@ func try_sword_slash() -> bool:
 		hits += 1
 
 	if is_heavy:
+		if hits > 0:
+			CombatFeel.hit_stop(0.05)
 		_sword_escape_boost_timer = 0.30
 		if scene_root:
 			RigHelper.spawn_dust_burst(scene_root, global_position + slash_dir * 0.8 + Vector3(0.0, 0.14, 0.0), Color(0.88, 0.76, 0.56), 7, 4.0, 0.24, 0.09)

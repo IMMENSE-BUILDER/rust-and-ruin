@@ -46,4 +46,5 @@ The survivor and wrecked car models in assets/models were generated with Tripo
 
 Not yet documented
 ------------------
-The source and license of the audio in assets/audio are not recorded in this repository.
+The shotgun, armor, crit, dodge, heartbeat, call_* and music_threat_* sounds are synthesized by
+tools/synth_audio.py. The source and license of the other audio in assets/audio are not recorded in this repository.

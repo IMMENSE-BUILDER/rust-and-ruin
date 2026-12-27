@@ -5,6 +5,18 @@ const SFX_PATHS := {
 	"pistol_shot": "res://assets/audio/sfx_pistol_shot.wav",
 	"smg_shot": "res://assets/audio/sfx_smg_shot.wav",
 	"lmg_shot": "res://assets/audio/sfx_lmg_shot.wav",
+	"shotgun_shot": "res://assets/audio/sfx_shotgun_shot.wav",
+	"armor_break": "res://assets/audio/sfx_armor_break.wav",
+	"armor_block": "res://assets/audio/sfx_armor_block.wav",
+	"crit": "res://assets/audio/sfx_crit.wav",
+	"perfect_dodge": "res://assets/audio/sfx_perfect_dodge.wav",
+	"heartbeat": "res://assets/audio/sfx_heartbeat.wav",
+	"call_runner": "res://assets/audio/sfx_call_runner.wav",
+	"call_brute": "res://assets/audio/sfx_call_brute.wav",
+	"call_spitter": "res://assets/audio/sfx_call_spitter.wav",
+	"call_bloater": "res://assets/audio/sfx_call_bloater.wav",
+	"call_juggernaut": "res://assets/audio/sfx_call_juggernaut.wav",
+	"call_crusher": "res://assets/audio/sfx_call_crusher.wav",
 	"launcher_shot": "res://assets/audio/sfx_launcher_shot.wav",
 	"weapon_swap": "res://assets/audio/sfx_weapon_swap.wav",
 	"weapon_upgrade": "res://assets/audio/sfx_weapon_upgrade.wav",
@@ -63,6 +75,9 @@ const SFX_VARIANTS := {
 
 const MUSIC_PATH := "res://assets/audio/music_survival.ogg"
 const BASE_MUSIC_DB := -12.0
+const THREAT_MUSIC_PATHS := ["res://assets/audio/music_threat_dread.ogg", "res://assets/audio/music_threat_drums.ogg"]
+const LOW_HEALTH_RATIO := 0.30
+const LOW_HEALTH_DUCK_DB := 8.0
 const MUSIC_BUS := "Music"
 const SFX_BUS := "SFX"
 const VOICE_RADIO_BUS := "VoiceRadio"
@@ -108,6 +123,11 @@ var _sfx_pool: Array[AudioStreamPlayer] = []
 var _pool_index: int = 0
 var _music_player: AudioStreamPlayer
 var _heli_player: AudioStreamPlayer
+var _threat_players: Array[AudioStreamPlayer] = []
+var _threat_target: float = 0.0
+var _threat: float = 0.0
+var _low_health_duck: float = 0.0
+var _heartbeat_t: float = 0.0
 var _voice_player: AudioStreamPlayer
 var _voice_radio_player: AudioStreamPlayer
 var _voice_commander_player: AudioStreamPlayer
@@ -167,6 +187,16 @@ func _ready() -> void:
 	_music_player.autoplay = false
 	_music_player.finished.connect(_on_music_finished)
 	add_child(_music_player)
+
+	for path in THREAT_MUSIC_PATHS:
+		var layer := AudioStreamPlayer.new()
+		var layer_stream := load(path) as AudioStreamOggVorbis
+		layer_stream.loop = true
+		layer.stream = layer_stream
+		layer.bus = music_bus
+		layer.volume_db = -80.0
+		add_child(layer)
+		_threat_players.append(layer)
 
 	_heli_player = AudioStreamPlayer.new()
 	var heli_stream: AudioStream = _sfx_streams.get("heli_loop", null)
@@ -286,6 +316,8 @@ func _process(delta: float) -> void:
 	if absf(_voice_duck_amount - prev_duck) > 0.002:
 		apply_volume_settings()
 
+	_update_adaptive_mix(delta)
+
 	if _voice_active:
 		_voice_elapsed += delta
 		var bus_name := VOICE_RADIO_BUS if _voice_mode == "radio" else VOICE_COMMANDER_BUS
@@ -304,6 +336,34 @@ func _process(delta: float) -> void:
 		_voice_activity_smooth = lerpf(_voice_activity_smooth, peak_norm, minf(1.0, delta * 22.0))
 	else:
 		_voice_activity_smooth = lerpf(_voice_activity_smooth, 0.0, minf(1.0, delta * 14.0))
+
+
+func set_threat(level: float) -> void:
+	_threat_target = clampf(level, 0.0, 1.0)
+
+
+func _update_adaptive_mix(delta: float) -> void:
+	_threat = move_toward(_threat, _threat_target, delta * (0.6 if _threat_target > _threat else 0.25))
+	var hurt := GameState.phase == GameState.Phase.PLAYING and GameState.player_hp > 0.0 and GameState.player_hp < GameState.player_max_hp * LOW_HEALTH_RATIO
+	var prev_duck := _low_health_duck
+	_low_health_duck = move_toward(_low_health_duck, 1.0 if hurt else 0.0, delta * 2.5)
+	if not is_equal_approx(prev_duck, _low_health_duck):
+		apply_volume_settings()
+	_heartbeat_t -= delta
+	if hurt and _heartbeat_t <= 0.0:
+		_heartbeat_t = 0.95
+		play_sfx("heartbeat", -3.0, 0.0)
+
+	for i in range(_threat_players.size()):
+		var layer := _threat_players[i]
+		if not _music_player.playing:
+			layer.stop()
+			continue
+		if not layer.playing:
+			layer.play(_music_player.get_playback_position())
+		# The dread layer fades in first, the drums from half threat upwards.
+		var gain := clampf(_threat * 2.0, 0.0, 1.0) if i == 0 else clampf(_threat * 2.0 - 1.0, 0.0, 1.0)
+		layer.volume_db = _music_player.volume_db - 3.0 + linear_to_db(maxf(gain, 0.0001))
 
 
 func _sync_mute_state() -> void:
@@ -384,7 +444,7 @@ func apply_volume_settings() -> void:
 			if _music_player.playing:
 				_music_player.stop()
 		else:
-			_music_player.volume_db = BASE_MUSIC_DB - (_voice_duck_amount * 9.0) + linear_to_db(mv)
+			_music_player.volume_db = BASE_MUSIC_DB - (_voice_duck_amount * 9.0) - (_low_health_duck * LOW_HEALTH_DUCK_DB) + linear_to_db(mv)
 	if _heli_player and _heli_active:
 		if sv <= 0.01 or GameState.muted:
 			if _heli_player.playing:

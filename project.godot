@@ -15,6 +15,7 @@ PillowfortStorage="*res://pillowfort/storage.gd"
 GameState="*res://scripts/game_state.gd"
 AudioManager="*res://scripts/audio_manager.gd"
 PulpNoirTheme="*res://scripts/pulp_noir_theme.gd"
+CombatFeel="*res://scripts/combat_feel.gd"
 
 [audio]
 

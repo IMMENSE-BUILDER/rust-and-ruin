@@ -17,6 +17,29 @@ enum Kind {
 const ACID_SCENE := preload("res://scenes/acid_projectile.tscn")
 const BEHEMOTH_SLAM_RADIUS := 4.6
 
+const WEAPON_FLINCH := {
+	"pistol": 0.5,
+	"smg": 0.2,
+	"ar": 0.4,
+	"lmg": 0.3,
+	"shotgun": 0.9,
+	"launcher": 1.0,
+	"grenade": 1.0,
+	"sword": 0.7,
+	"sword_heavy": 1.0,
+}
+const WEAK_POINT_HALF_WIDTH := 0.14
+# Frontal armor breaks after absorbing this share of max HP, then its meshes fall off.
+const PLATE_HP_RATIO := 1.6
+const PLATE_DAMAGE_MULT := {"launcher": 4.0, "grenade": 2.0, "sword_heavy": 1.5}
+const PLATE_MESHES := {
+	Kind.BRUTE: ["ShieldMain", "ShieldRustPanel", "ShieldHazardBar", "ShieldRimTop"],
+	Kind.JUGGERNAUT: ["ChestBulwarkCenter", "ChestPlateL", "ChestPlateR", "AbdomenArmor", "FacePlate"],
+	Kind.CRUSHER: ["HornBase_L", "HornTip_L", "HornBase_R", "HornTip_R"],
+}
+
+const WEDGE_CHECK_INTERVAL := 3.0
+const WEDGE_MIN_TRAVEL := 1.0
 const KNOCKBACK_DECAY := 9.0
 const STUCK_CHECK_INTERVAL := 0.7
 const STUCK_MIN_TRAVEL := 0.30
@@ -63,6 +86,13 @@ var _hit_flash_t: float = 0.0
 var _hit_stagger_t: float = 0.0
 var _hit_tilt_local: Vector3 = Vector3.BACK
 var _knockback_vel: Vector3 = Vector3.ZERO
+var _hit_dir: Vector3 = Vector3.FORWARD
+var _hit_force: float = 0.0
+var _flinch_t: float = 0.0
+var _flinch_cooldown: float = 0.0
+var _stagger_scale: float = 1.0
+var _last_weapon: String = ""
+var _plate_hp: float = 0.0
 # Set by Main on the last few enemies of a wave so they stop keeping their distance
 var is_hunting: bool = false
 var _stuck_check_t: float = 0.0
@@ -70,6 +100,10 @@ var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _detour_t: float = 0.0
 var _detour_side: float = 1.0
 var _detour_count: int = 0
+var _wedge_t: float = 0.0
+var _wedge_pos: Vector3 = Vector3.ZERO
+var _wedge_touched: bool = false
+var _squeeze_t: float = 0.0
 var _melee_anim_t: float = 0.0
 var _melee_side: bool = false
 var _spit_recoil_t: float = 0.0
@@ -193,6 +227,7 @@ func setup(enemy_kind: Kind, wave_num: int, player_node: Node3D, flank_defenses:
 			_summon_cooldown = 5.5
 
 	hp = max_hp
+	_plate_hp = max_hp * PLATE_HP_RATIO if PLATE_MESHES.has(kind) else 0.0
 	if is_inside_tree():
 		_apply_kind_visuals()
 		_prune_unused_models()
@@ -427,6 +462,8 @@ func _physics_process(delta: float) -> void:
 		_slam_impact_t = maxf(0.0, _slam_impact_t - delta)
 	if _hit_stagger_t > 0.0:
 		_hit_stagger_t = maxf(0.0, _hit_stagger_t - delta)
+	_flinch_t = maxf(0.0, _flinch_t - delta)
+	_flinch_cooldown = maxf(0.0, _flinch_cooldown - delta)
 	if _slow_timer > 0.0:
 		_slow_timer -= delta
 		if _slow_timer <= 0.0:
@@ -441,6 +478,7 @@ func _physics_process(delta: float) -> void:
 		hp -= _shock_dps * delta
 		_update_hp_bar()
 		if hp <= 0.0:
+			_last_weapon = ""
 			_spawn_electric_sparks(global_position + Vector3(0.0, 0.85, 0.0), 14)
 			_die()
 			return
@@ -653,7 +691,7 @@ func _physics_process(delta: float) -> void:
 
 	var steer_dir := _steer_around_cover(desired_dir)
 	var eff_slow := minf(_slow_factor, _shock_slow_factor)
-	var current_speed := move_speed * eff_slow
+	var current_speed := move_speed * eff_slow * (0.25 if _flinch_t > 0.0 else 1.0)
 	if escorting and is_instance_valid(_escort_leader):
 		var leader_spd := float(_escort_leader.get("move_speed"))
 		if dist < 1.4:
@@ -845,7 +883,7 @@ func _animate_locomotion(delta: float, is_moving: bool) -> void:
 
 	# Hit-stagger knockback tilt
 	if _hit_stagger_t > 0.0:
-		var hp_t := sin((_hit_stagger_t / 0.16) * PI)
+		var hp_t := sin((_hit_stagger_t / 0.16) * PI) * _stagger_scale * GameState.combat_intensity
 		torso_x += -_hit_tilt_local.z * 0.24 * hp_t
 		torso_z += -_hit_tilt_local.x * 0.22 * hp_t
 		head_x += -_hit_tilt_local.z * 0.26 * hp_t
@@ -1269,6 +1307,7 @@ func _launch_acid_spit(target_pos: Vector3) -> void:
 # progress, commit to one side for a while; each repeat flips the side and lasts longer.
 func _update_stuck_state(delta: float, wants_to_move: bool) -> void:
 	_detour_t = maxf(0.0, _detour_t - delta)
+	_update_wedge_state(delta, wants_to_move)
 	if not wants_to_move:
 		_stuck_check_t = 0.0
 		_stuck_check_pos = global_position
@@ -1287,6 +1326,28 @@ func _update_stuck_state(delta: float, wants_to_move: bool) -> void:
 		_detour_count = maxi(0, _detour_count - 1)
 
 
+## Last resort for wide bodies that jitter between props without getting anywhere:
+## briefly ignore map cover and walk straight at the target.
+func _update_wedge_state(delta: float, wants_to_move: bool) -> void:
+	if _squeeze_t > 0.0:
+		_squeeze_t -= delta
+		if _squeeze_t <= 0.0:
+			set_collision_mask_value(1, true)
+		return
+	_wedge_t += delta
+	_wedge_touched = _wedge_touched or _is_touching_static_body()
+	if wants_to_move and _wedge_t < WEDGE_CHECK_INTERVAL:
+		return
+	var travelled := global_position.distance_to(_wedge_pos)
+	if wants_to_move and _wedge_touched and travelled < WEDGE_MIN_TRAVEL * minf(_slow_factor, _shock_slow_factor):
+		_squeeze_t = 1.6
+		_detour_t = 0.0
+		set_collision_mask_value(1, false)
+	_wedge_t = 0.0
+	_wedge_pos = global_position
+	_wedge_touched = false
+
+
 func _is_touching_static_body() -> bool:
 	for i in range(get_slide_collision_count()):
 		if get_slide_collision(i).get_collider() is StaticBody3D:
@@ -1295,6 +1356,8 @@ func _is_touching_static_body() -> bool:
 
 
 func _steer_around_cover(desired: Vector3) -> Vector3:
+	if _squeeze_t > 0.0:
+		return desired
 	if _detour_t > 0.0:
 		return desired.rotated(Vector3.UP, _detour_side * deg_to_rad(100.0))
 	var space := get_world_3d().direct_space_state
@@ -1454,51 +1517,35 @@ func apply_knockback(shot_dir: Vector3, strength: float) -> void:
 	_knockback_vel = (_knockback_vel + flat_dir * (strength * resist * 5.2)).limit_length(6.5)
 
 
-func take_hit(amount: float, shot_dir: Vector3, ap_ratio: float = 0.25, bypass_armor: bool = false) -> bool:
+func take_hit(amount: float, shot_dir: Vector3, ap_ratio: float = 0.25, bypass_armor: bool = false, weapon: String = "") -> bool:
 	if _dead:
 		return false
 
+	_last_weapon = weapon
 	var blocked_by_armor := false
 	var actual_dmg := amount
+	var plated := _plate_hp > 0.0
+	if bypass_armor:
+		_damage_plate(amount, weapon)
 
 	if kind == Kind.BRUTE:
-		var brute_fwd := -global_transform.basis.z
-		brute_fwd.y = 0.0
-		brute_fwd = brute_fwd.normalized()
-		var incoming_toward_brute := Vector3(-shot_dir.x, 0.0, -shot_dir.z).normalized()
-		var dot := brute_fwd.dot(incoming_toward_brute)
-		if dot > 0.30 and ap_ratio < 0.99 and not bypass_armor:
+		if plated and not bypass_armor and ap_ratio < 0.99 and _is_facing_shot(shot_dir, 0.30):
 			blocked_by_armor = true
 			actual_dmg = amount * clampf(ap_ratio, 0.22, 0.90)
-			AudioManager.play_sfx("shield_clang", -4.0, 0.10, 60)
 		else:
 			AudioManager.play_sfx("hit", -4.5, 0.10, 35, -0.10)
 	elif kind == Kind.JUGGERNAUT:
-		var jugg_fwd := -global_transform.basis.z
-		jugg_fwd.y = 0.0
-		jugg_fwd = jugg_fwd.normalized()
-		var incoming_toward_jugg := Vector3(-shot_dir.x, 0.0, -shot_dir.z).normalized()
-		var dot := jugg_fwd.dot(incoming_toward_jugg)
-		if dot > 0.22 and not bypass_armor:
+		if plated and not bypass_armor and _is_facing_shot(shot_dir, 0.22):
 			blocked_by_armor = true
-			var dmg_mult := 0.22 if ap_ratio <= 0.30 else clampf(ap_ratio * 0.42, 0.22, 0.40)
-			actual_dmg = amount * dmg_mult
-			AudioManager.play_sfx("armor_clang", -3.0, 0.12, 50)
+			actual_dmg = amount * (0.22 if ap_ratio <= 0.30 else clampf(ap_ratio * 0.42, 0.22, 0.40))
 		else:
 			AudioManager.play_sfx("hit", -4.0, 0.10, 35, -0.12)
 	elif kind == Kind.CRUSHER:
-		var crusher_fwd := -global_transform.basis.z
-		crusher_fwd.y = 0.0
-		crusher_fwd = crusher_fwd.normalized()
-		var incoming_toward_crusher := Vector3(-shot_dir.x, 0.0, -shot_dir.z).normalized()
-		var dot := crusher_fwd.dot(incoming_toward_crusher)
-		if dot > 0.20 and not bypass_armor:
+		if plated and not bypass_armor and _is_facing_shot(shot_dir, 0.20):
 			blocked_by_armor = true
-			var dmg_mult := 0.42 if ap_ratio <= 0.30 else clampf(ap_ratio * 0.58, 0.42, 0.68)
-			actual_dmg = amount * dmg_mult
-			AudioManager.play_sfx("armor_clang", -3.0, 0.12, 50)
+			actual_dmg = amount * (0.42 if ap_ratio <= 0.30 else clampf(ap_ratio * 0.58, 0.42, 0.68))
 		else:
-			if dot < -0.35 and not bypass_armor:
+			if not bypass_armor and not _is_facing_shot(shot_dir, -0.35):
 				actual_dmg = amount * 1.15
 			AudioManager.play_sfx("hit", -4.0, 0.10, 35, -0.08)
 	elif kind == Kind.BEHEMOTH:
@@ -1511,9 +1558,15 @@ func take_hit(amount: float, shot_dir: Vector3, ap_ratio: float = 0.25, bypass_a
 
 	var flat_dir := Vector3(shot_dir.x, 0.0, shot_dir.z)
 	if flat_dir.length_squared() > 0.001:
+		_hit_dir = flat_dir.normalized()
 		_hit_tilt_local = (global_transform.basis.inverse() * flat_dir.normalized())
 	else:
 		_hit_tilt_local = Vector3.BACK
+	_hit_force = clampf(actual_dmg / 70.0, 0.2, 1.6)
+	if blocked_by_armor:
+		AudioManager.play_sfx("armor_block", -3.0, 0.08, 50)
+		_damage_plate(amount, weapon)
+	_apply_flinch(weapon)
 	_hit_stagger_t = 0.16
 	_hit_flash_t = 0.085
 	RigHelper.set_meshes_overlay(_meshes, _armor_flash_mat if blocked_by_armor else _flash_mat)
@@ -1543,10 +1596,85 @@ func _update_hp_bar() -> void:
 	hp_bar_fill.position.x = -(1.0 - ratio) * 0.52
 
 
+func _is_facing_shot(shot_dir: Vector3, min_dot: float) -> bool:
+	var forward := -global_transform.basis.z
+	return Vector2(forward.x, forward.z).normalized().dot(Vector2(-shot_dir.x, -shot_dir.z).normalized()) > min_dot
+
+
+## Pistol crits: shots through the middle of the body, or into the back of an armored enemy.
+func is_weak_point_hit(hit_pos: Vector3, shot_dir: Vector3) -> bool:
+	if _dead:
+		return false
+	if _plate_hp > 0.0:
+		return not _is_facing_shot(shot_dir, -0.35)
+	var offset := global_position - hit_pos
+	return absf(offset.x * shot_dir.z - offset.z * shot_dir.x) < WEAK_POINT_HALF_WIDTH
+
+
+func apply_suppression() -> void:
+	if _dead:
+		return
+	var is_heavy_kind := kind in [Kind.BRUTE, Kind.JUGGERNAUT, Kind.CRUSHER, Kind.BEHEMOTH]
+	_slow_factor = minf(_slow_factor, 0.90 if is_heavy_kind else 0.78)
+	_slow_timer = maxf(_slow_timer, 0.6)
+
+
+func _apply_flinch(weapon: String) -> void:
+	var strength := float(WEAPON_FLINCH.get(weapon, 0.0))
+	_stagger_scale = 0.6 + strength
+	if strength <= 0.0 or _flinch_cooldown > 0.0:
+		return
+	if kind in [Kind.BRUTE, Kind.JUGGERNAUT, Kind.CRUSHER, Kind.BEHEMOTH]:
+		strength *= 0.4
+	_flinch_t = 0.05 + 0.17 * strength
+	_flinch_cooldown = _flinch_t + 0.30
+
+
+func _damage_plate(amount: float, weapon: String) -> void:
+	if _plate_hp <= 0.0:
+		return
+	# Defenses wear plates down slowly so breaking them stays the player's job.
+	_plate_hp -= amount * float(PLATE_DAMAGE_MULT.get(weapon, 1.0 if weapon != "" else 0.5))
+	if _plate_hp <= 0.0:
+		_break_plate()
+
+
+func _break_plate() -> void:
+	_plate_hp = 0.0
+	AudioManager.play_sfx("armor_break", -1.0, 0.05)
+	var root := get_tree().current_scene
+	if root == null:
+		return
+	PulpNoirTheme.spawn_comic_popup(global_position + Vector3(0.0, 2.2, 0.0), "CRACK!", Color(1.0, 0.96, 0.72), 1.2)
+	RigHelper.spawn_dust_burst(root, global_position + Vector3(0.0, 1.1, 0.0), Color(1.0, 0.94, 0.62), 16, 6.5, 0.40, 0.10)
+	if _last_weapon != "":
+		CombatFeel.hit_stop(0.04)
+	for mesh_name in PLATE_MESHES[kind]:
+		var plate := _active_model().find_child(mesh_name, true, false) as MeshInstance3D
+		if plate == null:
+			continue
+		_meshes.erase(plate)
+		plate.material_overlay = null
+		plate.reparent(root, true)
+		plate.add_to_group("death_fx")
+		var side := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
+		var landing := plate.global_position - _hit_dir * randf_range(0.6, 1.4) + side
+		landing.y = 0.08
+		var tw := plate.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(plate, "global_position", landing, 0.32).set_ease(Tween.EASE_IN)
+		tw.tween_property(plate, "rotation", plate.rotation + side * 3.0, 0.32)
+		tw.chain().tween_interval(0.8)
+		tw.chain().tween_property(plate, "scale", plate.scale * 0.02, 0.25)
+		tw.chain().tween_callback(plate.queue_free)
+
+
 func _die() -> void:
 	if _dead:
 		return
 	_dead = true
+	if _last_weapon != "" and kind in [Kind.BRUTE, Kind.JUGGERNAUT, Kind.CRUSHER, Kind.BEHEMOTH]:
+		CombatFeel.hit_stop(0.07 if kind == Kind.BEHEMOTH else 0.055)
 	charge_telegraph.visible = false
 	slam_telegraph.visible = false
 	hp_bar_bg.visible = false
@@ -1608,7 +1736,7 @@ func _spawn_death_collapse() -> void:
 		# Bloater bursts outward cleanly
 		m.reparent(root, true)
 		m.add_to_group("death_fx")
-		var btw := root.create_tween()
+		var btw := m.create_tween()
 		btw.set_parallel(true)
 		btw.tween_property(m, "scale", Vector3(1.55, 1.35, 1.55), 0.09)
 		btw.chain().tween_property(m, "scale", Vector3(0.02, 0.02, 0.02), 0.08)
@@ -1633,20 +1761,24 @@ func _spawn_death_collapse() -> void:
 		arm_tw.tween_property(_arm_l_pivot, "rotation", Vector3(-0.7, 0.0, -0.55), 0.22)
 		arm_tw.tween_property(_arm_r_pivot, "rotation", Vector3(-0.5, 0.0, 0.55), 0.22)
 
-	var fall_dir := 1.0 if _hit_tilt_local.z >= 0.0 else -1.0
 	var fall_dur := 0.36 if kind == Kind.BEHEMOTH else 0.24
 	var hold_dur := 0.45 if kind == Kind.BEHEMOTH else 0.20
 	var sink_dur := 0.24
-
-	var target_rot_x := m.rotation.x + fall_dir * 1.46
-	var target_rot_z := m.rotation.z + clampf(-_hit_tilt_local.x, -1.0, 1.0) * 0.28
 	var target_y := 0.26 if kind == Kind.BEHEMOTH else 0.16
 
-	var tw := root.create_tween()
+	# Fall away from the shot, and slide further the harder the last hit was.
+	var fall_axis := Vector3.UP.cross(_hit_dir).normalized()
+	var start_basis := m.global_basis
+	var slide := _hit_dir * _hit_force * GameState.combat_intensity
+	var target_pos := Vector3(m.global_position.x + slide.x, target_y, m.global_position.z + slide.z)
+
+	var tw := m.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(m, "rotation:x", target_rot_x, fall_dur).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(m, "rotation:z", target_rot_z, fall_dur).set_ease(Tween.EASE_OUT)
-	tw.tween_property(m, "position:y", target_y, fall_dur).set_ease(Tween.EASE_IN)
+	tw.tween_method(func(angle: float):
+		if is_instance_valid(m):
+			m.global_basis = Basis(fall_axis, angle) * start_basis
+	, 0.0, 1.46, fall_dur).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(m, "global_position", target_pos, fall_dur).set_ease(Tween.EASE_OUT)
 	tw.chain().tween_property(m, "scale", Vector3(1.12, 0.84, 1.12), 0.07)
 	tw.chain().tween_property(m, "scale", Vector3.ONE, 0.09)
 	tw.chain().tween_interval(hold_dur)

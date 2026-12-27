@@ -1219,8 +1219,7 @@ func _on_mute_pressed() -> void:
 
 
 func _on_shake_toggle_pressed() -> void:
-	GameState.screen_shake_enabled = not GameState.screen_shake_enabled
-	GameState.save_records()
+	GameState.cycle_combat_intensity()
 	AudioManager.play_sfx("ui_click", -3.0)
 	refresh_hud()
 
@@ -1383,8 +1382,8 @@ func refresh_hud() -> void:
 
 	audio_toggle_btn.text = "OFF" if GameState.muted else "ON"
 	audio_toggle_btn.modulate = Color(0.96, 0.52, 0.45) if GameState.muted else Color(0.62, 0.96, 0.68)
-	shake_toggle_btn.text = "ON" if GameState.screen_shake_enabled else "OFF"
-	shake_toggle_btn.modulate = Color(0.62, 0.96, 0.68) if GameState.screen_shake_enabled else Color(0.75, 0.76, 0.80)
+	shake_toggle_btn.text = GameState.get_combat_intensity_label()
+	shake_toggle_btn.modulate = Color(0.62, 0.96, 0.68) if GameState.combat_intensity > 0.0 else Color(0.75, 0.76, 0.80)
 	noir_toggle_btn.text = "ON" if PulpNoirTheme.noir_filter_enabled else "OFF"
 	noir_toggle_btn.modulate = Color(0.95, 0.72, 0.02) if PulpNoirTheme.noir_filter_enabled else Color(0.75, 0.76, 0.80)
 
