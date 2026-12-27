@@ -15,7 +15,7 @@ signal shop_next_wave_pressed
 
 const SHOP_PAD_HINT := "[D-Pad L/R]: Browse | [A]: Buy / Equip | [Y]: Upgrade | [X]: Ammo | [B]: Prep | [Back]: Start Wave"
 const PAD_COMBAT_HINT := "L-Stick: Move (click: Run) | R-Stick: Aim | RT / A: Shoot | LB: Frag | RB: Slash | B: Jump | X: Reload | Y: Swap | Start: Pause"
-const PAD_PREP_HINT := "PREP — [D-Pad L/R]: Pick Trap/Turret | [A]: Place | [B]: Cancel | [D-Pad Up]: 3D Shop | [D-Pad Down]: Salvage | [Back]: Start Wave"
+const PAD_PREP_HINT := "PREP — [D-Pad L/R]: Pick Trap/Turret | [RT / A]: Place | [B]: Cancel | [D-Pad Up]: 3D Shop | [D-Pad Down]: Salvage | [Back]: Start Wave"
 const STRAGGLER_MARKERS_SCRIPT := preload("res://scripts/straggler_markers.gd")
 const FONT_BOLD := preload("res://assets/fonts/ui_bold.tres")
 const FONT_REGULAR := preload("res://assets/fonts/ui_regular.tres")

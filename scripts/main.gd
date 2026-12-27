@@ -626,7 +626,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pad_start_wave"):
 		_start_active_wave()
 		return
-	elif event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A and event.pressed and GameState.build_mode != GameState.BuildMode.NONE:
+	elif (event is InputEventJoypadButton or event is InputEventJoypadMotion) and event.is_action_pressed("shoot") and GameState.build_mode != GameState.BuildMode.NONE:
+		# An analog trigger sends many events per pull; only the first one counts.
+		if player.shoot_suppressed:
+			return
 		if GameState.build_mode == GameState.BuildMode.SALVAGE:
 			_try_salvage_defense()
 		else:
@@ -687,6 +690,7 @@ func _toggle_salvage_mode() -> void:
 		AudioManager.play_sfx("ui_click", -4.0)
 		return
 	AudioManager.play_sfx("ui_click", -4.0)
+	player.suppress_shoot()
 	GameState.set_build_mode(GameState.BuildMode.SALVAGE)
 
 
@@ -704,6 +708,7 @@ func _toggle_build_key(mode: GameState.BuildMode) -> void:
 		GameState.emit_toast(GameState.get_cap_reached_message(gid), Color(0.95, 0.35, 0.28))
 		return
 	AudioManager.play_sfx("ui_click", -4.0)
+	player.suppress_shoot()
 	GameState.set_build_mode(mode)
 
 
