@@ -1524,7 +1524,7 @@ func take_hit(amount: float, shot_dir: Vector3, ap_ratio: float = 0.25, bypass_a
 	var blocked_by_armor := false
 	var actual_dmg := amount
 	var plated := _plate_hp > 0.0
-	if bypass_armor and weapon != "":
+	if bypass_armor:
 		_damage_plate(amount, weapon)
 
 	if kind == Kind.BRUTE:
