@@ -556,8 +556,11 @@ func _physics_process(delta: float) -> void:
 
 	_update_aim_laser()
 
+	if shoot_suppressed and not Input.is_action_pressed("shoot"):
+		shoot_suppressed = false
+
 	# Shooting (only when not in defense build mode, not reloading, and not mid-sword-slash)
-	if _sword_slash_timer <= 0.0 and GameState.build_mode == GameState.BuildMode.NONE:
+	if _sword_slash_timer <= 0.0 and GameState.build_mode == GameState.BuildMode.NONE and not shoot_suppressed:
 		if GameState.player_reloading:
 			if Input.is_action_just_pressed("shoot") and GameState.player_mag_ammo <= 0 and _dry_fire_cooldown <= 0.0:
 				_dry_fire_cooldown = 0.14
@@ -904,6 +907,7 @@ func try_throw_grenade() -> bool:
 
 var _mouse_screen_pos: Vector2 = Vector2(-1.0, -1.0)
 var is_using_gamepad: bool = false
+var shoot_suppressed: bool = false
 var _pad_aim_dir: Vector3 = Vector3.FORWARD
 
 
@@ -937,6 +941,11 @@ func _update_aim() -> void:
 	var hit: Variant = plane.intersects_ray(ray_origin, ray_dir)
 	if hit is Vector3:
 		aim_world_pos = hit
+
+
+## Ignores a fire press that was used for building until it is released.
+func suppress_shoot() -> void:
+	shoot_suppressed = Input.is_action_pressed("shoot")
 
 
 ## The gamepad cancel and jump buttons are the same, so cancelling must not also jump.

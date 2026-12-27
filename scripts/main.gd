@@ -1062,6 +1062,7 @@ func _is_build_spot_valid(pos: Vector3, mode: GameState.BuildMode) -> bool:
 
 
 func _try_salvage_defense(click_pos: Vector2 = Vector2(-1.0, -1.0)) -> void:
+	player.suppress_shoot()
 	_update_build_preview(click_pos)
 	if not is_instance_valid(_salvage_target):
 		AudioManager.play_sfx("empty", -3.0)
@@ -1077,6 +1078,7 @@ func _try_salvage_defense(click_pos: Vector2 = Vector2(-1.0, -1.0)) -> void:
 
 
 func _try_place_defense(click_pos: Vector2 = Vector2(-1.0, -1.0)) -> void:
+	player.suppress_shoot()
 	var mode := GameState.build_mode
 	var gid := GameState.get_gear_id_for_mode(mode)
 	if GameState.is_mode_cap_reached(mode):
