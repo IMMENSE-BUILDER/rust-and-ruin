@@ -357,6 +357,12 @@ func _test_weapon_roles() -> void:
 	player.global_position = Vector3(0.0, 0.0, 6.0)
 	GameState.scrap = 500
 	_check(GameState.buy_weapon("shotgun") and GameState.equipped_weapon_id == "shotgun", "shotgun can be bought and equipped")
+	GameState.buy_weapon("ar")
+	for wid in ["pistol", "pistol", "pistol", "pistol", "ar"]:
+		GameState.equipped_weapon_id = wid
+		player._fire_weapon(GameState.get_weapon_stats(wid))
+	_check(player._burst_shots == 0, "swapping to the rifle starts a fresh burst")
+	GameState.equip_weapon("shotgun")
 	var ammo := GameState.player_mag_ammo
 	player._fire_weapon(GameState.get_weapon_stats("shotgun"))
 	var pellets := 0
@@ -372,6 +378,9 @@ func _test_armor_break() -> void:
 		var blocked: float = await _shoot_enemy(enemy, "ar", 3.0)
 		enemy._charge_windup = 0.0
 		_check(blocked < 6.0, "kind %d armor blocks frontal shots" % kind)
+		var plate_before: float = enemy._plate_hp
+		enemy.take_hit(10.0, Vector3.FORWARD, 1.0, true)
+		_check(is_equal_approx(plate_before - enemy._plate_hp, 5.0), "piercing defenses wear kind %d armor" % kind)
 		var mesh_name: String = INFECTED.PLATE_MESHES[kind][0]
 		enemy.take_hit(enemy._plate_hp / 4.0 + 1.0, Vector3.FORWARD, 1.0, true, "launcher")
 		_check(enemy._plate_hp == 0.0 and enemy.find_child(mesh_name, true, false) == null, "launcher breaks kind %d armor off" % kind)
@@ -402,6 +411,10 @@ func _test_perfect_dodge() -> void:
 	await _ticks(15)
 	player.take_hit(20.0)
 	_check(Engine.time_scale == 1.0, "a late dodge is not perfect")
+	player.invuln_timer = 0.3
+	player._start_jump()
+	player.take_hit(20.0)
+	_check(Engine.time_scale == 1.0, "damage immunity does not grant a perfect dodge")
 
 
 func _test_hit_stop() -> void:
@@ -412,6 +425,21 @@ func _test_hit_stop() -> void:
 		_check((Engine.time_scale < 1.0) == (source != ""), "heavy kill hit-stop only follows the player's own hits (%s)" % ("defense" if source == "" else source))
 		for i in range(40):
 			await get_tree().process_frame
+	await get_tree().physics_frame
+	CombatFeel.hit_stop(0.06)
+	var frozen_frames := 0
+	while Engine.time_scale < 1.0 and frozen_frames < 30:
+		await get_tree().process_frame
+		frozen_frames += 1
+	_check(frozen_frames >= 3 and frozen_frames <= 6, "a 60 ms hit-stop lasts about four frames (%d)" % frozen_frames)
+	for i in range(30):
+		await get_tree().process_frame
+	var shocked: Node3D = await _spawn_target(INFECTED.Kind.BRUTE)
+	shocked.take_hit(5.0, Vector3.FORWARD, 1.0, true, "ar")
+	shocked.hp = 0.5
+	shocked.apply_electric_shock(3.0, 500.0, 0.5)
+	await _ticks(3)
+	_check(not is_instance_valid(shocked) and Engine.time_scale == 1.0, "Shock Wire kills do not hit-stop")
 	GameState.combat_intensity = 0.0
 	CombatFeel.hit_stop(0.07)
 	_check(Engine.time_scale == 1.0, "impact effects can be turned off")
@@ -425,9 +453,11 @@ func _test_adaptive_audio() -> void:
 	var light: float = _main._get_threat_level()
 	_main._spawn_infected(INFECTED.Kind.BEHEMOTH, Vector3(0.0, 0.0, -12.0))
 	_check(light > 0.0 and light < 0.5 and _main._get_threat_level() == 1.0, "threat rises with the horde and peaks on a boss")
-	GameState.player_hp = GameState.player_max_hp * 0.2
 	_main.player.invuln_timer = 5.0
-	await _ticks(60)
+	for i in range(60):
+		# A randomly placed pickup may heal the player.
+		GameState.player_hp = GameState.player_max_hp * 0.2
+		await _ticks(1)
 	_check(AudioManager._low_health_duck > 0.9, "low health ducks the music")
 	GameState.player_hp = GameState.player_max_hp
 
