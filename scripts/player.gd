@@ -908,6 +908,7 @@ func try_throw_grenade() -> bool:
 var _mouse_screen_pos: Vector2 = Vector2(-1.0, -1.0)
 var is_using_gamepad: bool = false
 var shoot_suppressed: bool = false
+var _pad_device: int = 0
 var _pad_aim_dir: Vector3 = Vector3.FORWARD
 
 
@@ -917,10 +918,11 @@ func _input(event: InputEvent) -> void:
 		is_using_gamepad = false
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.35):
 		is_using_gamepad = true
+		_pad_device = event.device
 
 
 func _update_aim() -> void:
-	var joy_aim := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	var joy_aim := Vector2(Input.get_joy_axis(_pad_device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(_pad_device, JOY_AXIS_RIGHT_Y))
 	if is_using_gamepad:
 		# Without right-stick input, aim where the survivor is walking.
 		var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
