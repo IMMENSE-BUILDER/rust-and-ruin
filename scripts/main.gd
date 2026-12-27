@@ -342,6 +342,9 @@ func _start_active_wave() -> void:
 		var map_info := GameState.get_selected_map_info()
 		GameState.emit_toast(String(map_info.get("wave1_toast", "WAVE 1 — HOLD THE INTERSECTION!")), Color(map_info.get("accent", Color(0.95, 0.72, 0.30))))
 
+	if PulpNoirTheme.is_background_sleeping():
+		_on_toggle_pause()
+
 
 func _build_wave_queue(w: int) -> void:
 	_spawn_queue.clear()

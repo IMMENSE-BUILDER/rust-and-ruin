@@ -155,6 +155,10 @@ func _setup_offload_system() -> void:
 		""")
 
 
+func is_background_sleeping() -> bool:
+	return _bg_sleeping
+
+
 func _set_background_sleep(sleeping: bool) -> void:
 	if is_offloaded or sleeping == _bg_sleeping:
 		return
