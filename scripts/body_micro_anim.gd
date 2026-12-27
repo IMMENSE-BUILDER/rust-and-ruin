@@ -70,23 +70,8 @@ func _apply_female_jiggle_shader(model_root: Node3D) -> void:
 		var mi := n as MeshInstance3D
 		if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
 			continue
-		var orig := mi.mesh.surface_get_material(0)
-		if orig is StandardMaterial3D:
-			var std := orig as StandardMaterial3D
-			if std.albedo_texture == null:
-				continue
-			var sm := ShaderMaterial.new()
-			sm.shader = FEMALE_JIGGLE_SHADER
-			sm.set_shader_parameter("albedo_tex", std.albedo_texture)
-			if std.normal_texture:
-				sm.set_shader_parameter("normal_tex", std.normal_texture)
-			if std.roughness_texture:
-				sm.set_shader_parameter("roughness_tex", std.roughness_texture)
-			if std.metallic_texture:
-				sm.set_shader_parameter("metallic_tex", std.metallic_texture)
-			# Preserve Pulp Comic-Noir outline pass if present
-			if std.next_pass:
-				sm.next_pass = std.next_pass
+		var sm := SurvivorSkin.create_material(mi, FEMALE_JIGGLE_SHADER)
+		if sm != null:
 			mi.set_surface_override_material(0, sm)
 			_jiggle_mat = sm
 			break

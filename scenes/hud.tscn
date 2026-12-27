@@ -7,8 +7,6 @@
 [ext_resource type="Texture2D" path="res://assets/icons/icon_health.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/icons/icon_scrap.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/icons/icon_wave.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/icons/icon_token.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/icons/icon_supply_crate.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/icons/icon_ammo.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/icons/icon_weapon_pistol.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/icons/icon_commander.png" id="12"]
@@ -253,26 +251,6 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 15
 text = "90 SCRAP"
-
-[node name="TokenIcon" type="TextureRect" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow"]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("8")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="TokenLabel" type="Label" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.86, 0.98, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 4
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 15
-text = "0 CR"
 
 [node name="WeaponSlotsBox" type="VBoxContainer" parent="HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox"]
 layout_mode = 2
@@ -907,36 +885,6 @@ theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 16
 text = "75 SCRAP"
 
-[node name="ModalTokenIcon" type="TextureRect" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-texture = ExtResource("8")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ModalTokenLbl" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.86, 0.98, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 16
-text = "1 TOKENS"
-
-[node name="TabsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="PerkTabBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/TabsRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
-text = "PERKS & WEAPONS"
-
-[node name="ArmoryTabBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/TabsRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
-text = "SUPPLY CRATES & DEFENSES"
-
 [node name="PerkPanel" type="VBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
@@ -951,115 +899,6 @@ horizontal_alignment = 1
 [node name="CardsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
 layout_mode = 2
 theme_override_constants/separation = 10
-
-[node name="WeaponsHeaderRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="WeaponsTitle" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/WeaponsHeaderRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95, 0.72, 0.3, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 14
-text = "WEAPONS ARMORY — PISTOL / SMG / AR / LMG / LAUNCHER (UP TO LV 3)"
-
-[node name="WeaponsRestockBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/WeaponsHeaderRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "RESTOCK AMMO (15)"
-
-[node name="WeaponsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="MaintenanceAlertLbl" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.65, 0.28, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
-text = "PERIMETER ALERT: 0 damaged defenses"
-horizontal_alignment = 1
-
-[node name="BottomActionsRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 12
-
-[node name="GoCratesBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/BottomActionsRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "OPEN SUPPLY CRATES & DEFENSES"
-
-[node name="WeaponsDoneBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/BottomActionsRow"]
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "RETURN TO PREP"
-
-[node name="ArmoryPanel" type="VBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox"]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="MaintenanceBar" type="PanelContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_reveal_box")
-
-[node name="MaintenanceRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="MaintenanceInfoLbl" type="Label" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.90, 0.90, 0.86, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
-text = "MAINTENANCE | TURRETS: 0/4 | WALLS/WIRE: 0"
-autowrap_mode = 3
-
-[node name="RepairTurretsBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "TURRETS OK"
-
-[node name="RepairWallsBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "WALLS OK"
-
-[node name="RepairAllBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "ALL OK"
-
-[node name="ArmoryGrid" type="GridContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel"]
-layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 6
-columns = 4
-
-[node name="ArmoryFooterRow" type="HBoxContainer" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 12
-
-[node name="RestockAmmoBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "RESTOCK +56 AMMO (15)"
-
-[node name="RestockFragBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "RESTOCK +2 FRAGS (20)"
-
-[node name="ArmoryDoneBtn" type="Button" parent="ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "BACK TO FIELD PERK"
 
 [node name="ShopOverlay" type="Control" parent="ModalLayer/ModalSafe"]
 visible = false
@@ -1119,21 +958,6 @@ theme_override_colors/font_color = Color(0.96, 0.74, 0.30, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 15
 text = "85 SCRAP"
-
-[node name="ShopCreditIcon" type="TextureRect" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("8")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ShopCreditLabel" type="Label" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.42, 0.92, 1.0, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 15
-text = "2 CREDITS"
 
 [node name="ShopHeaderBox" type="VBoxContainer" parent="ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow"]
 layout_mode = 2

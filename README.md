@@ -21,8 +21,9 @@
 - **Spring-Physics Body Micro-Animations (`BodyMicroAnim`):** Custom `SkeletonModifier3D` layering non-repeating multi-frequency breathing, turn anticipation, landing compression, and (on the female operative) 2nd-order spring-damper secondary motion (`shaders/female_jiggle.gdshader`).
 
 ### Base Defenses & 3D Field Armory
-- **Direct Scrap Economy (No Gacha / No Level Grind):** Every weapon, armor vest, turret, trap, and barricade deploys at full Level 3 power immediately. Buy units directly with Scrap in the **3D Field Armory (`B`)** during Prep Phase and deploy them for **FREE** onto the map.
+- **Direct Scrap Economy (No Gacha):** Weapons and armor have three levels bought with Scrap; turrets, traps, and barricades always deploy at full power. Buy units directly with Scrap in the **3D Field Armory (`B`)** during Prep Phase and deploy them for **FREE** onto the map.
 - **Prep-Only Placement & Clean Combat HUD:** Base placement controls and the 3D Armory are available before each wave (`PREP`). Once a wave begins (`PLAYING`), the HUD strips down to combat essentials + Frag Grenade.
+- **Field Perks:** After every wave, pick one of three perks. Each has three ranks, and the third unlocks a capstone.
 - **Wave-End Full Recovery:** Completing a wave automatically restores both the player and all active turrets to full health.
 
 ### Maps, Operatives & Performance
@@ -51,6 +52,22 @@
 | `ESC` | Pause Menu / Go to Menu / Offload |
 | `F9` / `F10` | Toggle Noir Filter / Enter 0% GPU Offload Mode |
 
+The game pauses when its window or tab loses focus.
+
+### Gamepad
+
+| Input | Action |
+| :--- | :--- |
+| Left stick (click) / Right stick | Move (sprint) / Aim |
+| `RT` or `A` | Fire, or place the selected defense |
+| `LB` / `RB` | Frag grenade / Sword |
+| `X` / `Y` / `B` | Reload / Swap weapon / Jump, or cancel building |
+| D-Pad left / right | Cycle traps and walls / turrets (Prep) |
+| D-Pad up / down | Open armory / Salvage (Prep) |
+| `Back` / `Start` | Start wave / Pause |
+
+In the armory: D-Pad browses, `A` buys or equips, `Y` upgrades, `X` restocks ammo, `B` returns to Prep.
+
 ---
 
 ## Project Structure
@@ -71,7 +88,9 @@
 │   ├── maps/           # ruined_intersection.tscn, frostbite_plaza.tscn
 │   └── *.tscn          # main, player, hud, shop_3d, infected, turret, projectiles
 ├── scripts/            # GDScript gameplay, locomotion, VFX, UI, and state managers
-├── shaders/            # female_jiggle.gdshader (2nd-order spring vertex displacement)
+├── shaders/            # Survivor skin recolor and female_jiggle.gdshader (spring vertex displacement)
+├── tests/              # Headless smoke test (tests/run_smoke_test.sh)
+├── tools/              # bake_skin_masks.py: regenerates survivor recolor masks
 └── project.godot       # Godot 4.6 project configuration & InputMap
 ```
 
@@ -91,3 +110,12 @@
 ## Further Documentation
 - [Gameplay & Combat Guide](docs/GAMEPLAY.md)
 - [Technical Architecture & Performance](docs/ARCHITECTURE.md)
+
+## Testing
+
+```bash
+godot --headless --path . --import
+GODOT=godot tests/run_smoke_test.sh
+```
+
+Plays through a wave, perk, armory, placement, pause, gamepad, death and restart, then checks enemy pathing on both maps. It runs in CI on every pull request.

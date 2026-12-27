@@ -8,6 +8,7 @@ enum Phase {
 	UPGRADE,
 	PAUSED,
 	GAMEOVER,
+	PERK,
 }
 
 enum BuildMode {
@@ -36,13 +37,14 @@ const REPAIR_COST_RATIO := 0.50
 const SALVAGE_REFUND_RATIO := 0.50
 
 const GRENADE_RESTOCK_COST := 10
-const BASE_MAG_SIZE := 28
-const BASE_START_RESERVE := 112
-const MAX_RESERVE_AMMO := 224
 const AMMO_RESTOCK_COST := 15
 const AMMO_RESTOCK_AMOUNT := 56
 
-const DEFAULT_ITEM_LEVEL := 3
+# Defenses always deploy at full power; weapons and armor start lower and are upgraded with Scrap.
+const GEAR_LEVEL := 3
+# Set to 3 to sell weapons and armor fully upgraded.
+const STARTING_ITEM_LEVEL := 1
+const MAX_PERK_RANK := 3
 const MAX_ARMOR_LEVEL := 3
 const MAX_WEAPON_LEVEL := 3
 const SHOP_PHASE_DURATION := 30.0
@@ -66,7 +68,6 @@ const GEAR_CATALOG := {
 		"short": "SENTRY",
 		"category": "TURRET",
 		"cost": 40,
-		"unlock_cost": 0,
 		"hotkey": "1",
 		"build_mode": BuildMode.SENTRY,
 		"icon": "res://assets/icons/icon_turret.png",
@@ -78,7 +79,6 @@ const GEAR_CATALOG := {
 		"short": "GATLING",
 		"category": "TURRET",
 		"cost": 60,
-		"unlock_cost": 95,
 		"hotkey": "2",
 		"build_mode": BuildMode.GATLING,
 		"icon": "res://assets/icons/icon_gatling.png",
@@ -90,7 +90,6 @@ const GEAR_CATALOG := {
 		"short": "ROCKET",
 		"category": "TURRET",
 		"cost": 80,
-		"unlock_cost": 135,
 		"hotkey": "3",
 		"build_mode": BuildMode.ROCKET,
 		"icon": "res://assets/icons/icon_rocket.png",
@@ -102,7 +101,6 @@ const GEAR_CATALOG := {
 		"short": "LASER",
 		"category": "TURRET",
 		"cost": 95,
-		"unlock_cost": 150,
 		"hotkey": "8",
 		"build_mode": BuildMode.LASER,
 		"icon": "res://assets/icons/icon_laser.png",
@@ -114,7 +112,6 @@ const GEAR_CATALOG := {
 		"short": "E-WIRE",
 		"category": "TRAP",
 		"cost": 20,
-		"unlock_cost": 0,
 		"hotkey": "4",
 		"build_mode": BuildMode.WIRE,
 		"icon": "res://assets/icons/icon_wire.png",
@@ -126,7 +123,6 @@ const GEAR_CATALOG := {
 		"short": "MINE",
 		"category": "TRAP",
 		"cost": 20,
-		"unlock_cost": 55,
 		"hotkey": "5",
 		"build_mode": BuildMode.MINE,
 		"icon": "res://assets/icons/icon_mine.png",
@@ -138,7 +134,6 @@ const GEAR_CATALOG := {
 		"short": "WOOD",
 		"category": "BARRICADE",
 		"cost": 15,
-		"unlock_cost": 0,
 		"hotkey": "6",
 		"build_mode": BuildMode.WOOD_BARRICADE,
 		"icon": "res://assets/icons/icon_wood_barricade.png",
@@ -150,7 +145,6 @@ const GEAR_CATALOG := {
 		"short": "METAL",
 		"category": "BARRICADE",
 		"cost": 30,
-		"unlock_cost": 65,
 		"hotkey": "7",
 		"build_mode": BuildMode.METAL_BARRICADE,
 		"icon": "res://assets/icons/icon_metal_barricade.png",
@@ -162,7 +156,6 @@ const GEAR_CATALOG := {
 		"short": "FRAG",
 		"category": "ORDNANCE",
 		"cost": 0,
-		"unlock_cost": 0,
 		"hotkey": "G/RMB",
 		"build_mode": BuildMode.NONE,
 		"icon": "res://assets/icons/icon_grenade.png",
@@ -677,6 +670,8 @@ const UPGRADES := [
 		"tag": "DEFENSE",
 		"desc": "+30% all turret fire rate and +20% targeting range.",
 		"icon": "res://assets/icons/icon_turret.png",
+		"capstone": "Meltdown",
+		"capstone_desc": "Capstone: another +25% turret fire rate.",
 	},
 	{
 		"id": "reinforced_wire",
@@ -684,6 +679,8 @@ const UPGRADES := [
 		"tag": "DEFENSE",
 		"desc": "+50% electric wire shock damage and stronger 3s stun/slow.",
 		"icon": "res://assets/icons/icon_wire.png",
+		"capstone": "Arc Field",
+		"capstone_desc": "Capstone: another +50% shock damage.",
 	},
 	{
 		"id": "scavenger_kit",
@@ -691,6 +688,8 @@ const UPGRADES := [
 		"tag": "SURVIVAL",
 		"desc": "+35 Max HP, heal 50 HP, +25% Ammo Cap, +30% ammo pickups & +20% scrap.",
 		"icon": "res://assets/icons/icon_health.png",
+		"capstone": "Pack Rat",
+		"capstone_desc": "Capstone: another +30% Scrap from every source.",
 	},
 	{
 		"id": "hollow_point",
@@ -698,13 +697,17 @@ const UPGRADES := [
 		"tag": "FIREPOWER",
 		"desc": "+30% weapon damage, +18% faster fire rate, and +20% magazine capacity.",
 		"icon": "res://assets/icons/icon_wave.png",
+		"capstone": "Executioner",
+		"capstone_desc": "Capstone: all firearms pierce +35% armor.",
 	},
 	{
 		"id": "tactical_reflexes",
 		"title": "Tactical Reflexes",
 		"tag": "MOBILITY",
-		"desc": "-30% escape roll cooldown and +15% survivor movement speed.",
+		"desc": "-30% jump cooldown and +15% survivor movement speed.",
 		"icon": "res://assets/icons/icon_health.png",
+		"capstone": "Ghost Step",
+		"capstone_desc": "Capstone: jump invulnerability lasts 0.25s longer.",
 	},
 	{
 		"id": "ap_turrets",
@@ -712,6 +715,8 @@ const UPGRADES := [
 		"tag": "DEFENSE",
 		"desc": "+35% turret damage and sentry rounds pierce 65% of Brute shields.",
 		"icon": "res://assets/icons/icon_gatling.png",
+		"capstone": "Tungsten Core",
+		"capstone_desc": "Capstone: sentry and gatling rounds ignore armor.",
 	},
 	{
 		"id": "demolitions_expert",
@@ -719,6 +724,8 @@ const UPGRADES := [
 		"tag": "ORDNANCE",
 		"desc": "+35% Grenade, Landmine & Rocket damage, +20% blast radius, +2 Frags.",
 		"icon": "res://assets/icons/icon_grenade.png",
+		"capstone": "Big Bang",
+		"capstone_desc": "Capstone: another +25% blast radius.",
 	},
 	{
 		"id": "fortress_engineering",
@@ -726,6 +733,8 @@ const UPGRADES := [
 		"tag": "FORTIFICATION",
 		"desc": "+40% Wood/Metal Barricade & Turret HP, plus +20% Turret Damage.",
 		"icon": "res://assets/icons/icon_metal_barricade.png",
+		"capstone": "Bunker Protocol",
+		"capstone_desc": "Capstone: another +40% turret and barricade HP.",
 	},
 	{
 		"id": "field_repairs",
@@ -951,15 +960,12 @@ var wave: int = 1
 var score: int = 0
 var scrap: int = 85
 var last_wave_scrap_bonus: int = 0
-var last_wave_credits_bonus: int = 0
-var credits: int = 0
 var kills: int = 0
 var brutes_killed: int = 0
 var defenses_built: int = 0
 var enemies_remaining: int = 0
 var prep_time_left: float = 0.0
 var shop_time_left: float = 0.0
-var bonus_turret_cap: int = 0
 
 # Player stats
 var base_max_hp: float = 100.0
@@ -968,7 +974,7 @@ var player_hp: float = 100.0
 var player_damage: float = 26.0
 var player_fire_rate_mult: float = 1.0
 var player_speed_mult: float = 1.0
-var roll_cooldown_mult: float = 1.0
+var jump_cooldown_mult: float = 1.0
 var scrap_mult: float = 1.0
 
 # Weapon progression & dual-slot loadout (Primary + Secondary)
@@ -1006,12 +1012,16 @@ var turret_damage_mult: float = 1.0
 var turret_ap_ratio: float = 0.25
 var wire_damage_mult: float = 1.0
 var wire_slow_bonus: float = 0.0
-var wire_hp_mult: float = 1.0
 var explosive_damage_mult: float = 1.0
 var explosive_radius_mult: float = 1.0
 var barricade_hp_mult: float = 1.0
+var weapon_ap_bonus: float = 0.0
+var jump_invuln_bonus: float = 0.0
 
-# Per-gear purchased stock ("talents") & fixed default Lv 3 state
+# Perk id -> rank picked this run
+var perk_ranks: Dictionary = {}
+
+# Per-gear purchased stock
 var gear_state: Dictionary = {}
 
 # Persistent records
@@ -1044,15 +1054,15 @@ func _exit_tree() -> void:
 
 func _init_default_gear_state() -> void:
 	gear_state = {
-		"sentry": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"gatling": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"rocket": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"laser": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"wire": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"mine": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"wood_barricade": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"metal_barricade": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
-		"grenade": {"stock": 0, "level": DEFAULT_ITEM_LEVEL},
+		"sentry": {"stock": 0},
+		"gatling": {"stock": 0},
+		"rocket": {"stock": 0},
+		"laser": {"stock": 0},
+		"wire": {"stock": 0},
+		"mine": {"stock": 0},
+		"wood_barricade": {"stock": 0},
+		"metal_barricade": {"stock": 0},
+		"grenade": {"stock": 0},
 	}
 
 
@@ -1066,12 +1076,12 @@ func _init_default_weapon_state() -> void:
 	weapon_reserve_mult = 1.0
 	weapon_state = {}
 	for wid in WEAPON_ORDER:
-		var lv_def: Dictionary = WEAPON_CATALOG[wid]["levels"][DEFAULT_ITEM_LEVEL - 1]
+		var lv_def: Dictionary = WEAPON_CATALOG[wid]["levels"][STARTING_ITEM_LEVEL - 1]
 		var m_sz := int(lv_def["mag_size"])
 		var r_sz := int(lv_def["max_reserve"])
 		weapon_state[wid] = {
 			"owned": (wid == "pistol"),
-			"level": DEFAULT_ITEM_LEVEL,
+			"level": STARTING_ITEM_LEVEL,
 			"mag_ammo": m_sz,
 			"reserve_ammo": r_sz,
 		}
@@ -1083,7 +1093,7 @@ func _init_default_armor_state() -> void:
 	for aid in ARMOR_ORDER:
 		armor_state[aid] = {
 			"owned": false,
-			"level": DEFAULT_ITEM_LEVEL,
+			"level": STARTING_ITEM_LEVEL,
 		}
 
 
@@ -1168,15 +1178,12 @@ func reset_run() -> void:
 	score = 0
 	scrap = 85
 	last_wave_scrap_bonus = 0
-	last_wave_credits_bonus = 0
-	credits = 0
 	kills = 0
 	brutes_killed = 0
 	defenses_built = 0
 	enemies_remaining = 0
 	prep_time_left = 0.0
 	shop_time_left = 0.0
-	bonus_turret_cap = 0
 	is_new_record = false
 
 	base_max_hp = 100.0
@@ -1185,13 +1192,9 @@ func reset_run() -> void:
 	player_damage = 30.0
 	player_fire_rate_mult = 1.0
 	player_speed_mult = 1.0
-	roll_cooldown_mult = 1.0
+	jump_cooldown_mult = 1.0
 	scrap_mult = 1.0
 
-	player_mag_size = BASE_MAG_SIZE
-	player_mag_ammo = BASE_MAG_SIZE
-	player_reserve_ammo = BASE_START_RESERVE
-	player_max_reserve = MAX_RESERVE_AMMO
 	ammo_pickup_mult = 1.0
 	player_reloading = false
 	player_reload_progress = 0.0
@@ -1206,10 +1209,12 @@ func reset_run() -> void:
 	turret_ap_ratio = 0.25
 	wire_damage_mult = 1.0
 	wire_slow_bonus = 0.0
-	wire_hp_mult = 1.0
 	explosive_damage_mult = 1.0
 	explosive_radius_mult = 1.0
 	barricade_hp_mult = 1.0
+	weapon_ap_bonus = 0.0
+	jump_invuln_bonus = 0.0
+	perk_ranks = {}
 
 	_init_default_gear_state()
 	_init_default_weapon_state()
@@ -1217,9 +1222,9 @@ func reset_run() -> void:
 	sync_equipped_weapon_stats(true)
 	sync_armor_max_hp(false)
 	set_build_mode(BuildMode.NONE)
-	weapon_changed.emit(equipped_weapon_id, DEFAULT_ITEM_LEVEL)
+	weapon_changed.emit(equipped_weapon_id, STARTING_ITEM_LEVEL)
 	weapon_slots_changed.emit()
-	armor_changed.emit("", DEFAULT_ITEM_LEVEL)
+	armor_changed.emit("", STARTING_ITEM_LEVEL)
 	stats_changed.emit()
 
 
@@ -1435,20 +1440,8 @@ func get_cap_reached_message(gid: String) -> String:
 			return "%s Limit Reached (%d/%d) — Salvage [X] one first!" % [gname, cur, lim]
 
 
-func is_turret_cap_reached() -> bool:
-	return get_active_turret_count() >= get_turret_cap()
-
-
-func get_turret_cost_surcharge(_turret_id: String = "") -> int:
-	return 0
-
-
-func is_gear_unlocked(gear_id: String) -> bool:
-	return GEAR_CATALOG.has(gear_id)
-
-
 func get_gear_level(_gear_id: String) -> int:
-	return DEFAULT_ITEM_LEVEL
+	return GEAR_LEVEL
 
 
 func get_gear_stock(gear_id: String) -> int:
@@ -1493,7 +1486,7 @@ func buy_gear(gid: String) -> bool:
 	if not spend_scrap(cost):
 		return false
 	if not gear_state.has(gid):
-		gear_state[gid] = {"stock": 0, "level": DEFAULT_ITEM_LEVEL}
+		gear_state[gid] = {"stock": 0}
 	gear_state[gid]["stock"] = get_gear_stock(gid) + 1
 	shop_item_updated.emit(gid)
 	stats_changed.emit()
@@ -1628,19 +1621,6 @@ func spend_scrap(amount: int) -> bool:
 	return true
 
 
-func add_credits(amount: int) -> void:
-	credits += maxi(0, amount)
-	stats_changed.emit()
-
-
-func spend_credits(amount: int) -> bool:
-	if credits < amount:
-		return false
-	credits -= amount
-	stats_changed.emit()
-	return true
-
-
 func add_score(points: int) -> void:
 	score += points
 	if score > high_score:
@@ -1666,8 +1646,8 @@ func is_weapon_owned(wid: String) -> bool:
 	return bool(weapon_state.get(wid, {}).get("owned", false))
 
 
-func get_weapon_level(_wid: String) -> int:
-	return DEFAULT_ITEM_LEVEL
+func get_weapon_level(wid: String) -> int:
+	return clampi(int(weapon_state.get(wid, {}).get("level", STARTING_ITEM_LEVEL)), 1, MAX_WEAPON_LEVEL)
 
 
 func get_weapon_buy_cost(wid: String) -> int:
@@ -1676,8 +1656,18 @@ func get_weapon_buy_cost(wid: String) -> int:
 	return int(WEAPON_CATALOG[wid].get("price", 0))
 
 
-func get_weapon_upgrade_cost(_wid: String) -> int:
-	return -1
+# Returns -1 when the item is not owned or already at max level.
+func get_weapon_upgrade_cost(wid: String) -> int:
+	if not is_weapon_owned(wid):
+		return -1
+	return _get_next_level_cost(WEAPON_CATALOG[wid], get_weapon_level(wid))
+
+
+func _get_next_level_cost(catalog_entry: Dictionary, level: int) -> int:
+	var costs: Array = catalog_entry.get("upgrade_costs", [])
+	if level < 1 or level > costs.size():
+		return -1
+	return int(costs[level - 1])
 
 
 func get_weapon_slot_type(wid: String) -> String:
@@ -1751,7 +1741,7 @@ func get_weapon_stats(wid: String = "", override_level: int = -1) -> Dictionary:
 		"reload_time": float(base["reload_time"]),
 		"spread_deg": float(base["spread_deg"]),
 		"move_speed_mult": float(base["move_speed_mult"]),
-		"ap_ratio": float(base["ap_ratio"]),
+		"ap_ratio": minf(1.0, float(base["ap_ratio"]) + weapon_ap_bonus),
 		"bullet_speed": float(base["bullet_speed"]),
 		"max_range": float(base.get("max_range", 30.0)),
 		"splash_radius": splash,
@@ -1860,10 +1850,10 @@ func buy_weapon(wid: String, preferred_slot: String = "") -> bool:
 	if not spend_scrap(cost):
 		return false
 	save_active_weapon_ammo()
-	var st := get_weapon_stats(wid, DEFAULT_ITEM_LEVEL)
+	var st := get_weapon_stats(wid, STARTING_ITEM_LEVEL)
 	weapon_state[wid] = {
 		"owned": true,
-		"level": DEFAULT_ITEM_LEVEL,
+		"level": STARTING_ITEM_LEVEL,
 		"mag_ammo": int(st["mag_size"]),
 		"reserve_ammo": int(st["max_reserve"]),
 	}
@@ -1908,8 +1898,26 @@ func equip_weapon(wid: String, preferred_slot: String = "") -> bool:
 	return true
 
 
-func upgrade_weapon(_wid: String) -> bool:
-	return false
+func upgrade_weapon(wid: String) -> bool:
+	var cost := get_weapon_upgrade_cost(wid)
+	if cost < 0 or not spend_scrap(cost):
+		return false
+	save_active_weapon_ammo()
+	var old_reserve := int(get_weapon_stats(wid)["max_reserve"])
+	var ws: Dictionary = weapon_state[wid]
+	ws["level"] = get_weapon_level(wid) + 1
+	var st := get_weapon_stats(wid)
+	ws["mag_ammo"] = int(st["mag_size"])
+	ws["reserve_ammo"] = mini(int(st["max_reserve"]), int(ws["reserve_ammo"]) + int(st["max_reserve"]) - old_reserve)
+	if wid == equipped_weapon_id:
+		player_reloading = false
+		player_reload_progress = 0.0
+		player_reload_time_left = 0.0
+		sync_equipped_weapon_stats(false)
+		weapon_changed.emit(wid, get_weapon_level(wid))
+	shop_item_updated.emit(wid)
+	stats_changed.emit()
+	return true
 
 
 func get_ammo_restock_amount(wid: String = "") -> int:
@@ -2009,26 +2017,6 @@ func purchase_ammo_restock() -> bool:
 	return true
 
 
-func get_gear_unlock_cost(_gear_id: String) -> int:
-	return 0
-
-
-func unlock_gear(gear_id: String) -> bool:
-	return buy_gear(gear_id)
-
-
-func get_direct_upgrade_cost(_gear_id: String) -> int:
-	return -1
-
-
-func can_direct_upgrade(_gear_id: String) -> bool:
-	return false
-
-
-func purchase_direct_upgrade(_gear_id: String) -> bool:
-	return false
-
-
 func purchase_grenade_restock() -> bool:
 	if grenade_ammo >= get_grenade_max_ammo():
 		return false
@@ -2043,16 +2031,18 @@ func is_armor_owned(aid: String) -> bool:
 	return bool(armor_state.get(aid, {}).get("owned", false))
 
 
-func get_armor_level(_aid: String) -> int:
-	return DEFAULT_ITEM_LEVEL
+func get_armor_level(aid: String) -> int:
+	return clampi(int(armor_state.get(aid, {}).get("level", STARTING_ITEM_LEVEL)), 1, MAX_ARMOR_LEVEL)
 
 
 func get_armor_buy_cost(aid: String) -> int:
 	return int(ARMOR_CATALOG.get(aid, {}).get("price", 0))
 
 
-func get_armor_upgrade_cost(_aid: String) -> int:
-	return -1
+func get_armor_upgrade_cost(aid: String) -> int:
+	if not is_armor_owned(aid):
+		return -1
+	return _get_next_level_cost(ARMOR_CATALOG[aid], get_armor_level(aid))
 
 
 func get_armor_stats(aid: String = "", override_level: int = -1) -> Dictionary:
@@ -2119,10 +2109,10 @@ func buy_armor(aid: String) -> bool:
 	var cost := get_armor_buy_cost(aid)
 	if not spend_scrap(cost):
 		return false
-	armor_state[aid] = {"owned": true, "level": DEFAULT_ITEM_LEVEL}
+	armor_state[aid] = {"owned": true, "level": STARTING_ITEM_LEVEL}
 	equipped_armor_id = aid
 	sync_armor_max_hp(true)
-	armor_changed.emit(equipped_armor_id, DEFAULT_ITEM_LEVEL)
+	armor_changed.emit(equipped_armor_id, STARTING_ITEM_LEVEL)
 	shop_item_updated.emit(aid)
 	stats_changed.emit()
 	return true
@@ -2141,8 +2131,17 @@ func equip_armor(aid: String) -> bool:
 	return true
 
 
-func upgrade_armor(_aid: String) -> bool:
-	return false
+func upgrade_armor(aid: String) -> bool:
+	var cost := get_armor_upgrade_cost(aid)
+	if cost < 0 or not spend_scrap(cost):
+		return false
+	armor_state[aid]["level"] = get_armor_level(aid) + 1
+	if aid == equipped_armor_id:
+		sync_armor_max_hp(true)
+		armor_changed.emit(aid, get_armor_level(aid))
+	shop_item_updated.emit(aid)
+	stats_changed.emit()
+	return true
 
 
 func get_shop_item_info(item_id: String) -> Dictionary:
@@ -2153,7 +2152,7 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 		var assigned_slot := get_slot_for_weapon(item_id)
 		var slot_type := get_weapon_slot_type(item_id)
 		var slot_cap := "PRI/SEC" if slot_type == "both" else slot_type.to_upper()
-		var lv := DEFAULT_ITEM_LEVEL
+		var lv := get_weapon_level(item_id)
 		var st := get_weapon_stats(item_id, lv)
 		var buy_cost := get_weapon_buy_cost(item_id)
 		var p_label := ""
@@ -2173,9 +2172,14 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 			p_label = "EQUIP (%s)" % slot_cap
 			can_p = true
 
+		var up_cost := get_weapon_upgrade_cost(item_id)
 		var s_label := ""
-		var s_cost := 0
-		var can_s := false
+		if up_cost >= 0:
+			s_label = "UPGRADE TO LV %d (%d)" % [lv + 1, up_cost]
+		elif owned:
+			s_label = "MAX LEVEL"
+		var s_cost := maxi(0, up_cost)
+		var can_s := up_cost >= 0 and scrap >= up_cost
 
 		var stats_line := ""
 		if bool(st.get("is_launcher", false)):
@@ -2208,7 +2212,7 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 		return {
 			"id": item_id,
 			"kind": "weapon",
-			"name": String(cat["name"]),
+			"name": "%s LV %d" % [String(cat["name"]), lv],
 			"short": String(cat["short"]),
 			"category": String(cat["category"]),
 			"icon": String(cat["icon"]),
@@ -2217,7 +2221,7 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 			"assigned_slot": assigned_slot,
 			"slot_type": slot_type,
 			"level": lv,
-			"max_level": DEFAULT_ITEM_LEVEL,
+			"max_level": MAX_WEAPON_LEVEL,
 			"stats_line": stats_line,
 			"desc": "%s — %s" % [String(st["attachment"]), String(cat["trait"])],
 			"status_tag": status_tag,
@@ -2234,7 +2238,7 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 		var cat: Dictionary = ARMOR_CATALOG[item_id]
 		var owned := is_armor_owned(item_id)
 		var equipped := (equipped_armor_id == item_id)
-		var lv := DEFAULT_ITEM_LEVEL
+		var lv := get_armor_level(item_id)
 		var st := get_armor_stats(item_id, lv)
 		var buy_cost := get_armor_buy_cost(item_id)
 		var p_label := ""
@@ -2251,9 +2255,14 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 			p_label = "EQUIP"
 			can_p = true
 
+		var up_cost := get_armor_upgrade_cost(item_id)
 		var s_label := ""
-		var s_cost := 0
-		var can_s := false
+		if up_cost >= 0:
+			s_label = "UPGRADE TO LV %d (%d)" % [lv + 1, up_cost]
+		elif owned:
+			s_label = "MAX LEVEL"
+		var s_cost := maxi(0, up_cost)
+		var can_s := up_cost >= 0 and scrap >= up_cost
 
 		var spd_pct := int(round((float(st["move_speed_mult"]) - 1.0) * 100.0))
 		var spd_str := ("+%d%% SPD" % spd_pct) if spd_pct >= 0 else ("%d%% SPD" % spd_pct)
@@ -2261,14 +2270,14 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 		return {
 			"id": item_id,
 			"kind": "armor",
-			"name": String(cat["name"]),
+			"name": "%s LV %d" % [String(cat["name"]), lv],
 			"short": String(cat["short"]),
 			"category": "WEARABLE",
 			"icon": String(cat["icon"]),
 			"owned": owned,
 			"equipped": equipped,
 			"level": lv,
-			"max_level": DEFAULT_ITEM_LEVEL,
+			"max_level": MAX_ARMOR_LEVEL,
 			"stats_line": "+%d MAX HP | %d%% DMG RED | %s" % [
 				int(round(float(st["max_hp_bonus"]))),
 				int(round(float(st["damage_reduction"]) * 100.0)),
@@ -2296,9 +2305,6 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 		var p_label := ""
 		var p_cost := 0
 		var can_p := false
-		var s_label := ""
-		var s_cost := 0
-		var can_s := false
 
 		if item_id == "grenade":
 			var max_f := get_grenade_max_ammo()
@@ -2391,17 +2397,12 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 			"owned": (stock > 0 or active_cnt > 0 or item_id == "grenade"),
 			"equipped": stock > 0,
 			"stock": stock,
-			"level": DEFAULT_ITEM_LEVEL,
-			"max_level": DEFAULT_ITEM_LEVEL,
 			"stats_line": stats_line,
 			"desc": "%s (Deploy free with [%s])" % [String(info["desc"]), String(info["hotkey"])],
 			"status_tag": status_tag,
 			"primary_label": p_label,
 			"primary_cost": p_cost,
 			"can_primary": can_p,
-			"secondary_label": s_label,
-			"secondary_cost": s_cost,
-			"can_secondary": can_s,
 			"accent_color": status_col,
 		}
 
@@ -2457,8 +2458,25 @@ func execute_shop_primary(item_id: String) -> Dictionary:
 	return {"ok": false, "msg": "Unknown item."}
 
 
-func execute_shop_secondary(_item_id: String) -> Dictionary:
-	return {"ok": false, "msg": "Level system removed — all items deploy at full power!"}
+func execute_shop_secondary(item_id: String) -> Dictionary:
+	var is_weapon := WEAPON_CATALOG.has(item_id)
+	if not is_weapon and not ARMOR_CATALOG.has(item_id):
+		return {"ok": false, "msg": "This item can't be upgraded."}
+	var item_name := String((WEAPON_CATALOG if is_weapon else ARMOR_CATALOG)[item_id]["name"])
+	if not (is_weapon_owned(item_id) if is_weapon else is_armor_owned(item_id)):
+		return {"ok": false, "msg": "Buy %s first!" % item_name}
+	var cost := get_weapon_upgrade_cost(item_id) if is_weapon else get_armor_upgrade_cost(item_id)
+	if cost < 0:
+		return {"ok": false, "msg": "%s is at max level!" % item_name}
+	if not (upgrade_weapon(item_id) if is_weapon else upgrade_armor(item_id)):
+		return {"ok": false, "msg": "Need %d Scrap!" % cost}
+	var lv := get_weapon_level(item_id) if is_weapon else get_armor_level(item_id)
+	return {
+		"ok": true,
+		"action": "weapon_upgrade" if is_weapon else "armor_gear",
+		"sfx": "weapon_upgrade" if is_weapon else "armor_clang",
+		"msg": "%s upgraded to Level %d!" % [item_name, lv],
+	}
 
 
 func get_defense_gear_id(def: Node) -> String:
@@ -2545,38 +2563,6 @@ func get_maintenance_summary() -> Dictionary:
 	return summary
 
 
-func purchase_repair_turrets() -> int:
-	var sum := get_maintenance_summary()
-	var cost := int(sum["turret_repair_cost"])
-	if cost <= 0:
-		return 0
-	if not spend_scrap(cost):
-		return -1
-	var repaired := 0
-	for def in get_tree().get_nodes_in_group("turrets"):
-		if get_defense_repair_cost(def) > 0 and def.has_method("repair_full"):
-			def.repair_full()
-			repaired += 1
-	stats_changed.emit()
-	return repaired
-
-
-func purchase_repair_barricades() -> int:
-	var sum := get_maintenance_summary()
-	var cost := int(sum["barricade_repair_cost"])
-	if cost <= 0:
-		return 0
-	if not spend_scrap(cost):
-		return -1
-	var repaired := 0
-	for def in get_tree().get_nodes_in_group("defenses"):
-		if def.is_in_group("barricades") and get_defense_repair_cost(def) > 0 and def.has_method("repair_full"):
-			def.repair_full()
-			repaired += 1
-	stats_changed.emit()
-	return repaired
-
-
 func purchase_repair_all() -> int:
 	var sum := get_maintenance_summary()
 	var cost := int(sum["total_repair_cost"])
@@ -2610,7 +2596,22 @@ func salvage_defense(def: Node) -> int:
 	return refund
 
 
+func is_perk_repeatable(upgrade_id: String) -> bool:
+	return upgrade_id == "field_repairs"
+
+
+func get_perk_rank(upgrade_id: String) -> int:
+	return int(perk_ranks.get(upgrade_id, 0))
+
+
+func is_perk_maxed(upgrade_id: String) -> bool:
+	return not is_perk_repeatable(upgrade_id) and get_perk_rank(upgrade_id) >= MAX_PERK_RANK
+
+
 func apply_upgrade(upgrade_id: String) -> void:
+	if is_perk_maxed(upgrade_id):
+		return
+	perk_ranks[upgrade_id] = get_perk_rank(upgrade_id) + 1
 	match upgrade_id:
 		"turret_overclock":
 			turret_fire_rate_mult *= 1.30
@@ -2633,7 +2634,7 @@ func apply_upgrade(upgrade_id: String) -> void:
 			weapon_mag_mult *= 1.20
 			sync_equipped_weapon_stats(true)
 		"tactical_reflexes":
-			roll_cooldown_mult *= 0.70
+			jump_cooldown_mult *= 0.70
 			player_speed_mult *= 1.15
 		"ap_turrets":
 			turret_damage_mult *= 1.35
@@ -2649,14 +2650,37 @@ func apply_upgrade(upgrade_id: String) -> void:
 			scrap += 60
 			add_ammo(get_ammo_restock_amount())
 			repair_all_defenses_requested.emit()
+	if is_perk_maxed(upgrade_id):
+		_apply_perk_capstone(upgrade_id)
 	stats_changed.emit()
 	save_records()
+
+
+func _apply_perk_capstone(upgrade_id: String) -> void:
+	match upgrade_id:
+		"turret_overclock":
+			turret_fire_rate_mult *= 1.25
+		"reinforced_wire":
+			wire_damage_mult *= 1.50
+		"scavenger_kit":
+			scrap_mult *= 1.30
+		"hollow_point":
+			weapon_ap_bonus = 0.35
+		"tactical_reflexes":
+			jump_invuln_bonus = 0.25
+		"ap_turrets":
+			turret_ap_ratio = 1.0
+		"demolitions_expert":
+			explosive_radius_mult *= 1.25
+		"fortress_engineering":
+			barricade_hp_mult *= 1.40
 
 
 func pick_random_upgrades(count: int = 3) -> Array[Dictionary]:
 	var pool: Array[Dictionary] = []
 	for item in UPGRADES:
-		pool.append(item)
+		if not is_perk_maxed(String(item["id"])):
+			pool.append(item)
 	pool.shuffle()
 	var result: Array[Dictionary] = []
 	for i in mini(count, pool.size()):

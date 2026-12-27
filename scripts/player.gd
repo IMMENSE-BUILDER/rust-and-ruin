@@ -6,9 +6,6 @@ signal died
 
 @export var base_speed: float = 5.4
 @export var sprint_speed: float = 8.8
-@export var roll_speed: float = 17.5
-@export var roll_duration: float = 0.24
-@export var base_roll_cooldown: float = 2.8
 @export var base_fire_interval: float = 0.145
 @export var base_grenade_cooldown: float = 0.90
 @export var base_reload_duration: float = 1.35
@@ -30,7 +27,6 @@ const JUMP_COOLDOWN := 0.85
 @onready var model_root: Node3D = $ModelRoot
 @onready var muzzle_marker: Marker3D = $ModelRoot/MuzzleMarker
 @onready var muzzle_light: OmniLight3D = $ModelRoot/MuzzleLight
-@onready var roll_particles: CPUParticles3D = $RollParticles
 @onready var hurt_flash_timer: Timer = $HurtFlashTimer
 
 var survivor_mesh: Node3D = null
@@ -38,18 +34,14 @@ var _current_character_id: String = ""
 var _current_skin_id: String = ""
 
 var aim_world_pos: Vector3 = Vector3(0, 0, -4)
-var is_rolling: bool = false
 var is_jumping: bool = false
 var is_sprinting: bool = false
-var roll_timer: float = 0.0
-var roll_cooldown_left: float = 0.0
 var _jump_y: float = 0.0
 var _jump_vel_y: float = 0.0
 var _jump_cooldown_left: float = 0.0
 var _takeoff_stretch: float = 0.0
 var invuln_timer: float = 0.0
 var fire_cooldown: float = 0.0
-var _roll_dir: Vector3 = Vector3.FORWARD
 var _muzzle_flash_timer: float = 0.0
 var _walk_bob_time: float = 0.0
 var _idle_time: float = 0.0
@@ -326,66 +318,8 @@ func _rebuild_weapon_visual() -> void:
 	_weapon_flash_scale = float(st.get("flash_scale", 1.0))
 
 
-func _make_skin_mat(color: Color, metallic: float = 0.0, roughness: float = 0.82, emission_col: Color = Color.BLACK, emission_energy: float = 0.0) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.metallic = metallic
-	mat.roughness = roughness
-	if emission_energy > 0.0:
-		mat.emission_enabled = true
-		mat.emission = emission_col
-		mat.emission_energy_multiplier = emission_energy
-	return mat
-
-
 func _apply_skin(skin_id: String) -> void:
-	if _meshes.is_empty():
-		return
-	var sk := GameState.get_selected_skin_info(skin_id)
-	var m_vest := _make_skin_mat(sk.get("vest", Color(0.24, 0.28, 0.20)), 0.0, 0.82)
-	var m_sleeves := _make_skin_mat(sk.get("sleeves", Color(0.21, 0.24, 0.19)), 0.0, 0.84)
-	var m_pants := _make_skin_mat(sk.get("pants", Color(0.16, 0.17, 0.18)), 0.0, 0.88)
-	var m_boots := _make_skin_mat(sk.get("boots", Color(0.11, 0.09, 0.08)), 0.0, 0.78)
-	var m_pack := _make_skin_mat(sk.get("pack", Color(0.35, 0.29, 0.21)), 0.0, 0.85)
-	var m_headgear := _make_skin_mat(sk.get("headgear", Color(0.20, 0.22, 0.20)), 0.12 if _current_character_id == "male" else 0.0, 0.72 if _current_character_id == "male" else 0.84)
-	var m_accent := _make_skin_mat(sk.get("accent", Color(0.42, 0.29, 0.19)), 0.0, 0.84)
-	var m_visor := _make_skin_mat(
-		sk.get("visor", Color(0.38, 0.28, 0.16)),
-		0.38,
-		0.22,
-		sk.get("visor_emission", Color.BLACK),
-		float(sk.get("visor_emission_energy", 0.0))
-	)
-	var m_skin := _make_skin_mat(sk.get("skin", Color(0.58, 0.45, 0.37)), 0.0, 0.72)
-	var m_hair := _make_skin_mat(sk.get("hair", Color(0.18, 0.12, 0.09)), 0.0, 0.68)
-	var m_gun := _make_skin_mat(sk.get("gun", Color(0.12, 0.13, 0.14)), 0.82, 0.42)
-
-	for mesh_node in _meshes:
-		if not is_instance_valid(mesh_node):
-			continue
-		match mesh_node.name:
-			"Torso", "JacketHem":
-				mesh_node.material_override = m_vest
-			"ArmL", "ArmR":
-				mesh_node.material_override = m_sleeves
-			"LegL", "LegR":
-				mesh_node.material_override = m_pants
-			"BootL", "BootR":
-				mesh_node.material_override = m_boots
-			"PouchL", "PouchR", "Backpack", "Belt", "KneePadL", "KneePadR":
-				mesh_node.material_override = m_pack
-			"Helmet", "BeanieCuff":
-				mesh_node.material_override = m_headgear
-			"Scarf", "Bedroll", "Canister":
-				mesh_node.material_override = m_accent
-			"Goggles":
-				mesh_node.material_override = m_visor
-			"Head":
-				mesh_node.material_override = m_skin
-			"Hair", "Ponytail":
-				mesh_node.material_override = m_hair
-			"Radio", "Antenna":
-				mesh_node.material_override = m_gun
+	SurvivorSkin.apply(survivor_mesh, _current_character_id == "female", GameState.get_selected_skin_info(skin_id))
 	_current_skin_id = skin_id
 	_rebuild_weapon_visual()
 	_rebuild_back_sword_visual()
@@ -395,10 +329,8 @@ func reset_player(spawn_pos: Vector3) -> void:
 	apply_appearance(GameState.selected_character_id, GameState.selected_skin_id)
 	global_position = spawn_pos
 	velocity = Vector3.ZERO
-	is_rolling = false
 	is_jumping = false
 	is_sprinting = false
-	roll_timer = 0.0
 	_jump_y = 0.0
 	_jump_vel_y = 0.0
 	_jump_cooldown_left = 0.0
@@ -406,7 +338,6 @@ func reset_player(spawn_pos: Vector3) -> void:
 	_facing_yaw = rotation.y
 	_sprint_dust_timer = 0.0
 	_active_loco_state = "idle"
-	roll_cooldown_left = 0.0
 	invuln_timer = 0.0
 	fire_cooldown = 0.0
 	_reload_timer = 0.0
@@ -464,8 +395,8 @@ func _reset_rig_poses() -> void:
 		_muzzle_flash_fx.visible = false
 
 
-func get_roll_ready_ratio() -> float:
-	var max_cd := maxf(0.25, JUMP_COOLDOWN * GameState.roll_cooldown_mult)
+func get_jump_ready_ratio() -> float:
+	var max_cd := maxf(0.25, JUMP_COOLDOWN * GameState.jump_cooldown_mult)
 	if _jump_cooldown_left <= 0.0:
 		return 1.0
 	return clampf(1.0 - (_jump_cooldown_left / max_cd), 0.0, 1.0)
@@ -486,8 +417,6 @@ func _physics_process(delta: float) -> void:
 	_idle_time += delta
 	if invuln_timer > 0.0:
 		invuln_timer = maxf(0.0, invuln_timer - delta)
-	if roll_cooldown_left > 0.0:
-		roll_cooldown_left = maxf(0.0, roll_cooldown_left - delta)
 	if _jump_cooldown_left > 0.0:
 		_jump_cooldown_left = maxf(0.0, _jump_cooldown_left - delta)
 	if _takeoff_stretch > 0.0:
@@ -553,7 +482,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_aim()
 
-	if Input.is_action_just_pressed("swap_weapon") and not is_rolling and GameState.build_mode == GameState.BuildMode.NONE:
+	if Input.is_action_just_pressed("swap_weapon") and GameState.build_mode == GameState.BuildMode.NONE:
 		try_swap_weapon()
 
 	if Input.is_action_just_pressed("reload") and not GameState.player_reloading:
@@ -567,7 +496,7 @@ func _physics_process(delta: float) -> void:
 		move_dir = move_dir.normalized()
 
 	# Spacebar Jump trigger (with small ground VFX and smooth airborne arc)
-	if Input.is_action_just_pressed("roll") and _roll_grace_timer <= 0.0 and not is_jumping and not is_rolling and _jump_cooldown_left <= 0.0:
+	if Input.is_action_just_pressed("roll") and GameState.build_mode == GameState.BuildMode.NONE and _roll_grace_timer <= 0.0 and not is_jumping and _jump_cooldown_left <= 0.0:
 		_start_jump()
 
 	if is_jumping:
@@ -586,62 +515,35 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(micro):
 				micro.add_impulse(0.95, 0.0, 0.22)
 
-	if is_rolling:
-		roll_timer -= delta
-		velocity = _roll_dir * roll_speed
-		var progress := 1.0 - clampf(roll_timer / roll_duration, 0.0, 1.0)
-		var angle := progress * TAU
-		model_root.rotation.x = -angle
-		model_root.position.y = 0.92 * (1.0 - cos(angle)) + sin(progress * PI) * 0.24
-		var stretch := sin(progress * PI) * 0.09
-		model_root.scale = Vector3(1.0 - stretch * 0.7, 1.0 + stretch, 1.0 - stretch * 0.7)
-		if _hip_l and _hip_r:
-			_hip_l.rotation.x = 1.08
-			_hip_r.rotation.x = 1.08
-		if _torso_pivot:
-			_torso_pivot.rotation.x = -0.36
-			_torso_pivot.rotation.y = 0.0
-			_torso_pivot.rotation.z = 0.0
-		if _weapon_pivot:
-			_weapon_pivot.position = Vector3(0.08, 0.30, -0.14)
-			_weapon_pivot.rotation = Vector3(-0.45, 0.0, 0.0)
-		if roll_timer <= 0.0:
-			is_rolling = false
-			model_root.rotation.x = 0.0
-			model_root.rotation.z = 0.0
-			model_root.position.y = 0.0
-			_land_squash = 1.0
-			RigHelper.spawn_dust_burst(get_tree().current_scene, global_position + Vector3(0, 0.12, 0), Color(0.55, 0.52, 0.46), 8, 2.8, 0.26, 0.10)
+	var move_len := move_dir.length()
+	var wants_sprint := Input.is_action_pressed("sprint") and move_len > 0.12
+	is_sprinting = wants_sprint
+	var escape_mult := 1.32 if _sword_escape_boost_timer > 0.0 else 1.0
+	var move_mult := GameState.player_speed_mult * GameState.get_armor_speed_mult() * float(w_stats.get("move_speed_mult", 1.0)) * escape_mult
+	var walk_spd := base_speed * move_mult
+	var run_spd := sprint_speed * move_mult
+	var target_spd := run_spd if is_sprinting else walk_spd
+	var target_vel := move_dir * target_spd
+	var accel := 42.0 if move_len > 0.12 else 34.0
+	velocity = velocity.move_toward(target_vel, accel * delta)
+
+	# Smooth directional facing: face aim cursor during combat actions or idle; face movement direction while walking/sprinting freely
+	var combat_aiming := Input.is_action_pressed("shoot") or _recoil_kick > 0.08 or _sword_slash_timer > 0.0 or _throw_anim_t > 0.0
+	var desired_dir := Vector3.ZERO
+	if combat_aiming or move_len <= 0.12:
+		desired_dir = Vector3(aim_world_pos.x - global_position.x, 0.0, aim_world_pos.z - global_position.z)
 	else:
-		var move_len := move_dir.length()
-		var wants_sprint := Input.is_action_pressed("sprint") and move_len > 0.12
-		is_sprinting = wants_sprint
-		var escape_mult := 1.32 if _sword_escape_boost_timer > 0.0 else 1.0
-		var move_mult := GameState.player_speed_mult * GameState.get_armor_speed_mult() * float(w_stats.get("move_speed_mult", 1.0)) * escape_mult
-		var walk_spd := base_speed * move_mult
-		var run_spd := sprint_speed * move_mult
-		var target_spd := run_spd if is_sprinting else walk_spd
-		var target_vel := move_dir * target_spd
-		var accel := 42.0 if move_len > 0.12 else 34.0
-		velocity = velocity.move_toward(target_vel, accel * delta)
+		desired_dir = move_dir
+	var yaw_delta := 0.0
+	if desired_dir.length_squared() > 0.04:
+		var target_yaw := atan2(-desired_dir.x, -desired_dir.z)
+		var turn_rate := 22.0 if combat_aiming else (16.0 if is_sprinting else 12.5)
+		var prev_yaw := _facing_yaw
+		_facing_yaw = lerp_angle(_facing_yaw, target_yaw, minf(1.0, delta * turn_rate))
+		yaw_delta = wrapf(_facing_yaw - prev_yaw, -PI, PI)
+		rotation.y = _facing_yaw
 
-		# Smooth directional facing: face aim cursor during combat actions or idle; face movement direction while walking/sprinting freely
-		var combat_aiming := Input.is_action_pressed("shoot") or _recoil_kick > 0.08 or _sword_slash_timer > 0.0 or _throw_anim_t > 0.0
-		var desired_dir := Vector3.ZERO
-		if combat_aiming or move_len <= 0.12:
-			desired_dir = Vector3(aim_world_pos.x - global_position.x, 0.0, aim_world_pos.z - global_position.z)
-		else:
-			desired_dir = move_dir
-		var yaw_delta := 0.0
-		if desired_dir.length_squared() > 0.04:
-			var target_yaw := atan2(-desired_dir.x, -desired_dir.z)
-			var turn_rate := 22.0 if combat_aiming else (16.0 if is_sprinting else 12.5)
-			var prev_yaw := _facing_yaw
-			_facing_yaw = lerp_angle(_facing_yaw, target_yaw, minf(1.0, delta * turn_rate))
-			yaw_delta = wrapf(_facing_yaw - prev_yaw, -PI, PI)
-			rotation.y = _facing_yaw
-
-		_update_procedural_locomotion_and_actions(delta, move_dir, walk_spd, run_spd, yaw_delta)
+	_update_procedural_locomotion_and_actions(delta, move_dir, walk_spd, run_spd, yaw_delta)
 
 	move_and_slide()
 	global_position.y = 0.0
@@ -649,13 +551,13 @@ func _physics_process(delta: float) -> void:
 	global_position.z = clampf(global_position.z, -16.8, 16.8)
 
 	# Manual frontal back-sword hack-and-slash on [F]
-	if Input.is_action_just_pressed("sword_slash") and not is_rolling and _sword_slash_timer <= 0.0 and _sword_cooldown <= 0.0:
+	if Input.is_action_just_pressed("sword_slash") and _sword_slash_timer <= 0.0 and _sword_cooldown <= 0.0:
 		try_sword_slash()
 
 	_update_aim_laser()
 
 	# Shooting (only when not in defense build mode, not reloading, and not mid-sword-slash)
-	if not is_rolling and _sword_slash_timer <= 0.0 and GameState.build_mode == GameState.BuildMode.NONE:
+	if _sword_slash_timer <= 0.0 and GameState.build_mode == GameState.BuildMode.NONE:
 		if GameState.player_reloading:
 			if Input.is_action_just_pressed("shoot") and GameState.player_mag_ammo <= 0 and _dry_fire_cooldown <= 0.0:
 				_dry_fire_cooldown = 0.14
@@ -675,7 +577,7 @@ func _physics_process(delta: float) -> void:
 
 
 func try_swap_weapon() -> bool:
-	if _dead or is_rolling:
+	if _dead:
 		return false
 	if GameState.phase != GameState.Phase.PLAYING and GameState.phase != GameState.Phase.PREP:
 		return false
@@ -968,7 +870,7 @@ func _finish_reload() -> void:
 
 
 func try_throw_grenade() -> bool:
-	if _dead or is_rolling:
+	if _dead:
 		return false
 	if GameState.phase != GameState.Phase.PLAYING and GameState.phase != GameState.Phase.PREP:
 		return false
@@ -1001,17 +903,28 @@ func try_throw_grenade() -> bool:
 
 
 var _mouse_screen_pos: Vector2 = Vector2(-1.0, -1.0)
+var is_using_gamepad: bool = false
+var _pad_aim_dir: Vector3 = Vector3.FORWARD
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		_mouse_screen_pos = event.position
+		is_using_gamepad = false
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.35):
+		is_using_gamepad = true
 
 
 func _update_aim() -> void:
 	var joy_aim := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if joy_aim.length() > 0.35:
-		aim_world_pos = global_position + Vector3(joy_aim.x, 0.0, joy_aim.y).normalized() * 7.0
+	if is_using_gamepad:
+		# Without right-stick input, aim where the survivor is walking.
+		var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		var dir := joy_aim if joy_aim.length() > 0.35 else move
+		if dir.length() > 0.35:
+			_pad_aim_dir = Vector3(dir.x, 0.0, dir.y).normalized()
+		var reach := 4.0 if GameState.build_mode != GameState.BuildMode.NONE else 7.0
+		aim_world_pos = global_position + _pad_aim_dir * reach
 		return
 
 	var cam := get_viewport().get_camera_3d()
@@ -1026,13 +939,18 @@ func _update_aim() -> void:
 		aim_world_pos = hit
 
 
+## The gamepad cancel and jump buttons are the same, so cancelling must not also jump.
+func suppress_jump() -> void:
+	_roll_grace_timer = maxf(_roll_grace_timer, 0.12)
+
+
 func _start_jump() -> void:
 	is_jumping = true
 	_jump_vel_y = JUMP_VELOCITY
 	_jump_y = 0.02
 	_takeoff_stretch = 1.0
-	_jump_cooldown_left = maxf(0.25, JUMP_COOLDOWN * GameState.roll_cooldown_mult)
-	invuln_timer = maxf(invuln_timer, 0.34)
+	_jump_cooldown_left = maxf(0.25, JUMP_COOLDOWN * GameState.jump_cooldown_mult)
+	invuln_timer = maxf(invuln_timer, 0.34 + GameState.jump_invuln_bonus)
 	var root_scene := get_tree().current_scene
 	if root_scene:
 		SwordVFX.spawn_jump_ground_vfx(root_scene, global_position, false)
@@ -1040,25 +958,6 @@ func _start_jump() -> void:
 	if is_instance_valid(micro):
 		micro.add_impulse(-0.68, 0.0, 0.25)
 	AudioManager.play_sfx("roll", -4.0, 0.08, 0, 0.35)
-
-
-func _start_roll(move_dir: Vector3) -> void:
-	is_rolling = true
-	roll_timer = roll_duration
-	invuln_timer = roll_duration + 0.10
-	roll_cooldown_left = maxf(0.25, base_roll_cooldown * GameState.roll_cooldown_mult)
-
-	if move_dir.length_squared() > 0.04:
-		_roll_dir = move_dir.normalized()
-	else:
-		var fwd := -global_transform.basis.z
-		_roll_dir = Vector3(fwd.x, 0.0, fwd.z).normalized()
-
-	look_at(global_position + _roll_dir, Vector3.UP)
-	_facing_yaw = rotation.y
-	roll_particles.restart()
-	roll_particles.emitting = true
-	AudioManager.play_sfx("roll", -2.0, 0.08)
 
 
 func _fire_weapon(w_stats: Dictionary) -> void:
@@ -1246,7 +1145,7 @@ func _set_sword_drawn(drawn: bool) -> void:
 
 
 func try_sword_slash() -> bool:
-	if _dead or is_rolling or _sword_slash_timer > 0.0 or _sword_cooldown > 0.0:
+	if _dead or _sword_slash_timer > 0.0 or _sword_cooldown > 0.0:
 		return false
 	if GameState.phase != GameState.Phase.PLAYING and GameState.phase != GameState.Phase.PREP:
 		return false
@@ -1402,7 +1301,6 @@ func _update_aim_laser() -> void:
 		return
 	var show_laser := (
 		not _dead
-		and not is_rolling
 		and _sword_slash_timer <= 0.0
 		and GameState.build_mode == GameState.BuildMode.NONE
 		and (GameState.phase == GameState.Phase.PLAYING or GameState.phase == GameState.Phase.PREP)

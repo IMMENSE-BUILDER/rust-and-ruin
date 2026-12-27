@@ -19,7 +19,6 @@ var _head_pivot: Node3D
 var _arm_l_pivot: Node3D
 var _arm_r_pivot: Node3D
 var _weapon_pivot: Node3D
-var _meshes: Array[MeshInstance3D] = []
 var _skel_rig: Dictionary = {}
 
 var _torso_base_pos := Vector3(0.0, 0.78, 0.0)
@@ -219,74 +218,15 @@ func _setup_rig() -> void:
 		if old_part:
 			old_part.visible = false
 	_weapon_pivot.visible = false
-	_meshes = RigHelper.collect_meshes(_survivor_mesh)
-
-
-func _make_skin_mat(color: Color, metallic: float = 0.0, roughness: float = 0.82, emission_col: Color = Color.BLACK, emission_energy: float = 0.0) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.metallic = metallic
-	mat.roughness = roughness
-	if emission_energy > 0.0:
-		mat.emission_enabled = true
-		mat.emission = emission_col
-		mat.emission_energy_multiplier = emission_energy
-	return mat
 
 
 func _apply_skin(skin_id: String) -> void:
-	if _meshes.is_empty():
-		return
-	var sk := GameState.get_selected_skin_info(skin_id)
-	var m_vest := _make_skin_mat(sk.get("vest", Color(0.24, 0.28, 0.20)), 0.0, 0.82)
-	var m_sleeves := _make_skin_mat(sk.get("sleeves", Color(0.21, 0.24, 0.19)), 0.0, 0.84)
-	var m_pants := _make_skin_mat(sk.get("pants", Color(0.16, 0.17, 0.18)), 0.0, 0.88)
-	var m_boots := _make_skin_mat(sk.get("boots", Color(0.11, 0.09, 0.08)), 0.0, 0.78)
-	var m_pack := _make_skin_mat(sk.get("pack", Color(0.35, 0.29, 0.21)), 0.0, 0.85)
-	var m_headgear := _make_skin_mat(sk.get("headgear", Color(0.20, 0.22, 0.20)), 0.12 if _current_character_id == "male" else 0.0, 0.72 if _current_character_id == "male" else 0.84)
-	var m_accent := _make_skin_mat(sk.get("accent", Color(0.42, 0.29, 0.19)), 0.0, 0.84)
-	var m_visor := _make_skin_mat(
-		sk.get("visor", Color(0.38, 0.28, 0.16)),
-		0.38,
-		0.22,
-		sk.get("visor_emission", Color.BLACK),
-		float(sk.get("visor_emission_energy", 0.0))
-	)
-	var m_skin := _make_skin_mat(sk.get("skin", Color(0.58, 0.45, 0.37)), 0.0, 0.72)
-	var m_hair := _make_skin_mat(sk.get("hair", Color(0.18, 0.12, 0.09)), 0.0, 0.68)
-	var m_gun := _make_skin_mat(sk.get("gun", Color(0.12, 0.13, 0.14)), 0.82, 0.42)
-
-	for mesh_node in _meshes:
-		if not is_instance_valid(mesh_node):
-			continue
-		match mesh_node.name:
-			"Torso", "JacketHem":
-				mesh_node.material_override = m_vest
-			"ArmL", "ArmR":
-				mesh_node.material_override = m_sleeves
-			"LegL", "LegR":
-				mesh_node.material_override = m_pants
-			"BootL", "BootR":
-				mesh_node.material_override = m_boots
-			"PouchL", "PouchR", "Backpack", "Belt", "KneePadL", "KneePadR":
-				mesh_node.material_override = m_pack
-			"Helmet", "BeanieCuff":
-				mesh_node.material_override = m_headgear
-			"Scarf", "Bedroll", "Canister":
-				mesh_node.material_override = m_accent
-			"Goggles":
-				mesh_node.material_override = m_visor
-			"Head":
-				mesh_node.material_override = m_skin
-			"Hair", "Ponytail":
-				mesh_node.material_override = m_hair
-			"Radio", "Antenna":
-				mesh_node.material_override = m_gun
+	SurvivorSkin.apply(_survivor_mesh, _current_character_id == "female", GameState.get_selected_skin_info(skin_id))
 
 	if is_instance_valid(_weapon_pivot):
 		_weapon_pivot.visible = false
 
-	var ui_accent: Color = sk.get("ui_accent", Color(0.95, 0.62, 0.24))
+	var ui_accent: Color = GameState.get_selected_skin_info(skin_id).get("ui_accent", Color(0.95, 0.62, 0.24))
 	if is_instance_valid(_rim_light):
 		_rim_light.light_color = ui_accent.lerp(Color.WHITE, 0.25)
 	if _pedestal_ring_mat:

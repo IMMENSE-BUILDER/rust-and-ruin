@@ -16,13 +16,15 @@
    - Use firearms (`LMB`), Frag Grenades (`RMB` / `G`), manual frontal sword slashes (`F`), Sprint (`Shift`), and Jump (`Space`) to survive the wave.
    - Heavy enemies and bosses drop bonus Scrap, Medkits, and Ammo packs.
 5. **Wave Clear & Recovery (`UPGRADE`)**
-   - Clearing all infected automatically restores **both the player and every active turret to 100% HP**, grants wave-clear Scrap + grenades + ammo refill, and opens the 3D Field Armory for the next wave.
+   - Clearing all infected automatically restores **both the player and every active turret to 100% HP**, grants wave-clear Scrap + grenades + ammo refill, then offers a choice of **one of three field perks** (`PERK`) before opening the 3D Field Armory.
+   - Perks have three ranks; the third adds a capstone bonus. *Salvage & Field Repair* can be taken any number of times.
+   - The last three infected of a wave hunt you down and are marked at the screen edge.
 
 ---
 
 ## Arsenal & Defenses
 
-All items operate at full **Level 3** stats immediately upon purchase—no upgrade grinding or gacha rolls.
+Firearms and armor are bought at **Level 1** and upgraded to Levels 2 and 3 with Scrap in the armory. Turrets, traps and barricades always deploy at full power. Set `STARTING_ITEM_LEVEL` in `scripts/game_state.gd` to `3` to sell everything fully upgraded.
 
 ### Firearms
 - **Tactical Pistol** *(Secondary)* — Fast handling, accurate suppressor + laser sight profile.
