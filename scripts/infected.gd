@@ -1736,7 +1736,7 @@ func _spawn_death_collapse() -> void:
 		# Bloater bursts outward cleanly
 		m.reparent(root, true)
 		m.add_to_group("death_fx")
-		var btw := root.create_tween()
+		var btw := m.create_tween()
 		btw.set_parallel(true)
 		btw.tween_property(m, "scale", Vector3(1.55, 1.35, 1.55), 0.09)
 		btw.chain().tween_property(m, "scale", Vector3(0.02, 0.02, 0.02), 0.08)
@@ -1772,7 +1772,7 @@ func _spawn_death_collapse() -> void:
 	var slide := _hit_dir * _hit_force * GameState.combat_intensity
 	var target_pos := Vector3(m.global_position.x + slide.x, target_y, m.global_position.z + slide.z)
 
-	var tw := root.create_tween()
+	var tw := m.create_tween()
 	tw.set_parallel(true)
 	tw.tween_method(func(angle: float):
 		if is_instance_valid(m):

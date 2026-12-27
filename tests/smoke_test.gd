@@ -49,6 +49,7 @@ func _run() -> void:
 	await _test_armor_break()
 	await _test_perfect_dodge()
 	await _test_hit_stop()
+	await _test_clear_during_death_fall()
 	await _test_adaptive_audio()
 	await _test_pathing()
 
@@ -444,6 +445,17 @@ func _test_hit_stop() -> void:
 	CombatFeel.hit_stop(0.07)
 	_check(Engine.time_scale == 1.0, "impact effects can be turned off")
 	GameState.combat_intensity = 1.0
+
+
+func _test_clear_during_death_fall() -> void:
+	await _prepare_arena()
+	for kind in [INFECTED.Kind.SHAMBLER, INFECTED.Kind.BLOATER]:
+		_main._spawn_infected(kind, Vector3(0.0, 0.0, -9.0)).take_hit(99999.0, Vector3.FORWARD, 1.0, true)
+	await _ticks(2)
+	for body in get_tree().get_nodes_in_group("death_fx"):
+		body.free()
+	# The test runner fails on any engine error a leftover animation would log here.
+	await _ticks(30)
 
 
 func _test_adaptive_audio() -> void:
