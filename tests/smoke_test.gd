@@ -2,6 +2,8 @@ extends Node
 ## Headless end-to-end check of the core loop. Run with tests/run_smoke_test.sh.
 
 const PATH_TIMEOUT_TICKS := 1500
+const INFECTED := preload("res://scripts/infected.gd")
+const BULLET_SCENE := preload("res://scenes/bullet.tscn")
 
 var _failures := 0
 var _main: Node
@@ -42,6 +44,7 @@ func _run() -> void:
 	await _test_game_over_and_restart()
 	await _test_skins()
 	await _test_knockback()
+	await _test_tungsten_core()
 	await _test_pathing()
 
 	print("SMOKE TEST %s (%d failures)" % ["PASSED" if _failures == 0 else "FAILED", _failures])
@@ -53,6 +56,14 @@ func _start_run() -> void:
 	_main._heli_intro.skip_intro()
 	await _ticks(5)
 	_check(GameState.phase == GameState.Phase.PLAYING, "run starts in combat")
+	_main._on_go_to_menu()
+	_main._on_start_game()
+	PulpNoirTheme._set_background_sleep(true)
+	_main._heli_intro.skip_intro()
+	_check(GameState.phase == GameState.Phase.PAUSED, "a wave starting unfocused is paused")
+	PulpNoirTheme._set_background_sleep(false)
+	_main._on_toggle_pause()
+	await _ticks(2)
 	_check(GameState.get_weapon_level("pistol") == GameState.STARTING_ITEM_LEVEL, "pistol starts at the starting level")
 
 
@@ -90,6 +101,11 @@ func _wait_for_shop() -> void:
 func _test_upgrades() -> void:
 	await _wait_for_shop()
 	GameState.scrap = 1000
+	_main.shop_3d.select_item("pistol")
+	_main.shop_3d._hovered_id = "light_armor"
+	_main.shop_3d.trigger_secondary_on_selected()
+	_check(GameState.get_weapon_level("pistol") == 1, "upgrade ignores a selected item that is not shown")
+	_main.shop_3d._hovered_id = ""
 	var before: float = GameState.get_weapon_stats("pistol")["damage"]
 	_main.shop_3d.select_item("pistol")
 	_main.shop_3d.trigger_secondary_on_selected()
@@ -147,8 +163,18 @@ func _test_gamepad() -> void:
 	_check(GameState.build_mode == GameState.BuildMode.SENTRY, "gamepad selects a turret")
 	await _press_pad(JOY_BUTTON_B)
 	_check(GameState.build_mode == GameState.BuildMode.NONE and not _main.player.is_jumping, "gamepad cancels building without jumping")
+	await _test_gamepad_placement()
+	var turret: Node = get_tree().get_first_node_in_group("turrets")
+	turret.hp = turret.max_hp * 0.5
+	var full: float = turret.max_hp
+	GameState.barricade_hp_mult *= 1.4
+	GameState.defense_stats_changed.emit()
+	_check(turret.max_hp > full and is_equal_approx(turret.hp, turret.max_hp * 0.5), "placed turrets gain perk health")
 	await _press_pad(JOY_BUTTON_DPAD_UP)
 	await _wait_for_shop()
+	GameState.scrap = 500
+	await _press_pad(JOY_BUTTON_DPAD_UP)
+	_check(is_equal_approx(turret.hp, turret.max_hp), "gamepad repairs defenses in the armory")
 	_check(GameState.phase == GameState.Phase.UPGRADE, "gamepad opens the armory")
 	var selected: String = _main.shop_3d.get_selected_id()
 	await _press_pad(JOY_BUTTON_DPAD_RIGHT)
@@ -167,6 +193,38 @@ func _test_gamepad() -> void:
 	var frags := GameState.grenade_ammo
 	await _press_pad(JOY_BUTTON_LEFT_SHOULDER)
 	_check(GameState.grenade_ammo == frags - 1, "gamepad throws a grenade")
+
+
+func _pull_trigger(value: float, device: int = 1) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.device = device
+	event.axis = JOY_AXIS_TRIGGER_RIGHT
+	event.axis_value = value
+	Input.parse_input_event(event)
+	await _ticks(3)
+
+
+func _test_gamepad_placement() -> void:
+	var player: Node3D = _main.player
+	for use_trigger in [true, false]:
+		var built := GameState.defenses_built
+		var ammo := GameState.player_mag_ammo
+		if GameState.get_gear_stock("sentry") <= 0:
+			GameState.buy_gear("sentry")
+		player.global_position = Vector3(-4.0 if use_trigger else 4.0, 0.0, 6.0)
+		await _press_pad(JOY_BUTTON_DPAD_RIGHT)
+		if use_trigger:
+			await _pull_trigger(0.6)
+			await _pull_trigger(0.9)
+			_check(player._pad_device == 1, "aim follows the controller in use")
+			await _ticks(20)
+			await _pull_trigger(0.0)
+		else:
+			await _press_pad(JOY_BUTTON_A)
+		var label := "trigger" if use_trigger else "A button"
+		_check(GameState.defenses_built == built + 1, "%s places one defense" % label)
+		_check(GameState.player_mag_ammo == ammo, "%s placement does not fire" % label)
+		GameState.set_build_mode(GameState.BuildMode.NONE)
 
 
 func _test_perk_limits() -> void:
@@ -235,6 +293,23 @@ func _test_knockback() -> void:
 	enemy.apply_knockback(Vector3(0.0, 0.0, -1.0), 3.6)
 	await _ticks(8)
 	_check(enemy.global_position.z - start < walked - 0.3, "hits push enemies back")
+
+
+func _test_tungsten_core() -> void:
+	await _prepare_arena()
+	_main.player.global_position = Vector3(0.0, 0.0, 14.0)
+	for pierce in [0.85, 1.0]:
+		var enemy: Node3D = _main._spawn_infected(INFECTED.Kind.JUGGERNAUT, Vector3(0.0, 0.0, -6.0))
+		await _ticks(3)
+		var hp_before: float = enemy.hp
+		var facing := -enemy.global_transform.basis.z
+		var bullet := BULLET_SCENE.instantiate()
+		_main.add_child(bullet)
+		bullet.setup(enemy.global_position + facing * 3.0 + Vector3.UP * 0.8, -facing, 50.0, 10.0, true, pierce)
+		await _ticks(8)
+		var dealt: float = hp_before - enemy.hp
+		_check(dealt > 0.0 and is_equal_approx(dealt, 10.0) == (pierce >= 1.0), "turret round at %.2f pierce deals %.1f of 10 to a Juggernaut" % [pierce, dealt])
+		enemy.free()
 
 
 func _test_pathing() -> void:
