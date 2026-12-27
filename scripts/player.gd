@@ -99,6 +99,7 @@ var _sword_combo_step: int = 0
 var _perfect_dodge_t: float = 0.0
 var _since_shot: float = 1.0
 var _burst_shots: int = 0
+var _burst_weapon: String = ""
 var _sword_current_step: int = 0
 var _sword_combo_reset_timer: float = 0.0
 var _sword_escape_boost_timer: float = 0.0
@@ -1004,7 +1005,8 @@ func _fire_weapon(w_stats: Dictionary) -> void:
 	var wid := GameState.equipped_weapon_id
 	var spread_deg := float(w_stats.get("spread_deg", 1.5))
 	var damage := float(w_stats.get("damage", GameState.player_damage))
-	_burst_shots = 0 if _since_shot > BURST_RESET_TIME + fire_cooldown else _burst_shots + 1
+	_burst_shots = 0 if wid != _burst_weapon or _since_shot > BURST_RESET_TIME + fire_cooldown else _burst_shots + 1
+	_burst_weapon = wid
 	_since_shot = 0.0
 	if wid == "ar" and _burst_shots < BURST_LENGTH:
 		spread_deg = 0.0
