@@ -975,8 +975,8 @@ func _start_jump() -> void:
 	_jump_y = 0.02
 	_takeoff_stretch = 1.0
 	_jump_cooldown_left = maxf(0.25, JUMP_COOLDOWN * GameState.jump_cooldown_mult)
+	_perfect_dodge_t = PERFECT_DODGE_WINDOW if invuln_timer <= 0.0 else 0.0
 	invuln_timer = maxf(invuln_timer, 0.34 + GameState.jump_invuln_bonus)
-	_perfect_dodge_t = PERFECT_DODGE_WINDOW
 	var root_scene := get_tree().current_scene
 	if root_scene:
 		SwordVFX.spawn_jump_ground_vfx(root_scene, global_position, false)
