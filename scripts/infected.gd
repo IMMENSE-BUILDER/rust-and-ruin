@@ -478,6 +478,7 @@ func _physics_process(delta: float) -> void:
 		hp -= _shock_dps * delta
 		_update_hp_bar()
 		if hp <= 0.0:
+			_last_weapon = ""
 			_spawn_electric_sparks(global_position + Vector3(0.0, 0.85, 0.0), 14)
 			_die()
 			return
