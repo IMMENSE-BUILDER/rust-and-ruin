@@ -8,6 +8,8 @@ const SLOW_MOTION_SCALE := 0.35
 var _hit_stop_left := 0.0
 var _hit_stop_gap := 0.0
 var _slow_motion_left := 0.0
+# The current delta was scaled by this value, even if a hit changed Engine.time_scale since.
+var _frame_scale := 1.0
 
 
 func _ready() -> void:
@@ -29,7 +31,7 @@ func slow_motion(seconds: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var real_delta := delta / maxf(Engine.time_scale, 0.01)
+	var real_delta := delta / _frame_scale
 	_hit_stop_left = maxf(0.0, _hit_stop_left - real_delta)
 	_hit_stop_gap = maxf(0.0, _hit_stop_gap - real_delta)
 	_slow_motion_left = maxf(0.0, _slow_motion_left - real_delta)
@@ -37,6 +39,7 @@ func _process(delta: float) -> void:
 		_hit_stop_left = 0.0
 		_slow_motion_left = 0.0
 	_apply()
+	_frame_scale = Engine.time_scale
 
 
 func _apply() -> void:
