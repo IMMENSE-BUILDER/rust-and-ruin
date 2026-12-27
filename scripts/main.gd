@@ -8,6 +8,8 @@ const BARRICADE_SCENE := preload("res://scenes/barricade.tscn")
 const PICKUP_SCENE := preload("res://scenes/scrap_pickup.tscn")
 const HELI_DROP_SCRIPT := preload("res://scripts/heli_drop_intro.gd")
 
+const STRAGGLER_COUNT := 3
+
 const SPAWN_GATES := [
 	Vector3(0.0, 0.0, -17.4),
 	Vector3(0.0, 0.0, 17.4),
@@ -83,11 +85,11 @@ func _ready() -> void:
 	)
 	hud.start_wave_now_pressed.connect(_start_active_wave)
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
-	hud.armory_closed.connect(_on_armory_closed)
 	hud.open_armory_pressed.connect(_on_open_armory_during_prep)
 	hud.restart_pressed.connect(_on_restart_game)
 	hud.go_to_menu_pressed.connect(_on_go_to_menu)
 	hud.toggle_pause_pressed.connect(_on_toggle_pause)
+	PulpNoirTheme.background_sleep_changed.connect(_on_background_sleep_changed)
 	hud.shop_primary_pressed.connect(func(): shop_3d.trigger_primary_on_selected())
 	hud.shop_secondary_pressed.connect(func(): shop_3d.trigger_secondary_on_selected())
 	hud.shop_prep_pressed.connect(func(): _close_3d_shop(false))
@@ -272,6 +274,11 @@ func _on_go_to_menu() -> void:
 	GameState.set_phase(GameState.Phase.TITLE)
 
 
+func _on_background_sleep_changed(sleeping: bool) -> void:
+	if sleeping and (GameState.phase == GameState.Phase.PLAYING or GameState.phase == GameState.Phase.PREP):
+		_on_toggle_pause()
+
+
 func _on_toggle_pause() -> void:
 	if GameState.phase == GameState.Phase.PLAYING or GameState.phase == GameState.Phase.PREP:
 		_phase_before_pause = GameState.phase
@@ -334,6 +341,9 @@ func _start_active_wave() -> void:
 	else:
 		var map_info := GameState.get_selected_map_info()
 		GameState.emit_toast(String(map_info.get("wave1_toast", "WAVE 1 — HOLD THE INTERSECTION!")), Color(map_info.get("accent", Color(0.95, 0.72, 0.30))))
+
+	if PulpNoirTheme.is_background_sleeping():
+		_on_toggle_pause()
 
 
 func _build_wave_queue(w: int) -> void:
@@ -429,16 +439,10 @@ func _build_wave_queue(w: int) -> void:
 
 
 func _on_upgrade_chosen(upgrade_id: String) -> void:
+	if GameState.phase != GameState.Phase.PERK:
+		return
 	GameState.apply_upgrade(upgrade_id)
-	_spawn_supply_pickups(2)
-	GameState.prep_time_left = 15.0
-	GameState.set_phase(GameState.Phase.PREP)
-	GameState.emit_toast("PREP PHASE — PLACE DEFENSES, PRESS [B] 3D SHOP, OR START WAVE", Color(0.45, 0.88, 0.55))
-
-
-func _on_armory_closed() -> void:
-	if GameState.phase == GameState.Phase.UPGRADE:
-		_close_3d_shop(false)
+	_open_3d_shop(false)
 
 
 func _on_open_armory_during_prep() -> void:
@@ -504,7 +508,6 @@ func _open_3d_shop(from_prep: bool, from_playing: bool = false) -> void:
 		player.look_at(Vector3(0.0, player.global_position.y, 0.0), Vector3.UP)
 	if not from_prep and not from_playing:
 		_wave_pickups_spawned = false
-	hud.open_armory_panel(from_prep)
 	GameState.set_phase(GameState.Phase.UPGRADE)
 	shop_3d.open_shop()
 
@@ -516,6 +519,7 @@ func _close_3d_shop(start_wave_immediately: bool) -> void:
 	var return_playing := _shop_return_to_playing
 	_shop_return_to_playing = false
 	shop_3d.close_shop(func():
+		player.suppress_jump()
 		_restore_center_obstructions()
 		if return_playing:
 			GameState.set_phase(GameState.Phase.PLAYING)
@@ -537,6 +541,29 @@ func _on_player_died() -> void:
 	GameState.set_phase(GameState.Phase.GAMEOVER)
 
 
+func _handle_shop_gamepad(event: InputEventJoypadButton) -> void:
+	if not event.pressed:
+		return
+	match event.button_index:
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_LEFT_SHOULDER:
+			shop_3d.select_adjacent_item(-1)
+		JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_RIGHT_SHOULDER:
+			shop_3d.select_adjacent_item(1)
+		JOY_BUTTON_A:
+			shop_3d.trigger_primary_on_selected()
+		JOY_BUTTON_Y:
+			shop_3d.trigger_secondary_on_selected()
+		JOY_BUTTON_X:
+			hud.restock_ammo()
+		JOY_BUTTON_DPAD_UP:
+			hud.repair_defenses()
+		JOY_BUTTON_B:
+			_close_3d_shop(false)
+		JOY_BUTTON_BACK:
+			_close_3d_shop(true)
+	get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		_last_mouse_pos = event.position
@@ -550,6 +577,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_close_3d_shop(false)
 				get_viewport().set_input_as_handled()
 				return
+		elif event is InputEventJoypadButton:
+			_handle_shop_gamepad(event)
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
@@ -564,9 +593,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
+	if event.is_action_pressed("pad_pause"):
+		AudioManager.play_sfx("ui_click", -3.0, 0.02)
+		_on_toggle_pause()
+		get_viewport().set_input_as_handled()
+		return
+
 	if event.is_action_pressed("cancel_build"):
 		if GameState.build_mode != GameState.BuildMode.NONE:
 			GameState.set_build_mode(GameState.BuildMode.NONE)
+			player.suppress_jump()
 			AudioManager.play_sfx("ui_click", -5.0)
 			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -589,7 +625,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if GameState.phase != GameState.Phase.PREP:
 		return
 
-	if event.is_action_pressed("toggle_armory"):
+	if event.is_action_pressed("pad_start_wave"):
+		_start_active_wave()
+		return
+	elif (event is InputEventJoypadButton or event is InputEventJoypadMotion) and event.is_action_pressed("shoot") and GameState.build_mode != GameState.BuildMode.NONE:
+		# An analog trigger sends many events per pull; only the first one counts.
+		if player.shoot_suppressed:
+			return
+		if GameState.build_mode == GameState.BuildMode.SALVAGE:
+			_try_salvage_defense()
+		else:
+			_try_place_defense()
+		return
+	elif event.is_action_pressed("toggle_armory"):
 		_open_3d_shop(true, false)
 		return
 	elif event.is_action_pressed("salvage_mode"):
@@ -644,6 +692,7 @@ func _toggle_salvage_mode() -> void:
 		AudioManager.play_sfx("ui_click", -4.0)
 		return
 	AudioManager.play_sfx("ui_click", -4.0)
+	player.suppress_shoot()
 	GameState.set_build_mode(GameState.BuildMode.SALVAGE)
 
 
@@ -661,6 +710,7 @@ func _toggle_build_key(mode: GameState.BuildMode) -> void:
 		GameState.emit_toast(GameState.get_cap_reached_message(gid), Color(0.95, 0.35, 0.28))
 		return
 	AudioManager.play_sfx("ui_click", -4.0)
+	player.suppress_shoot()
 	GameState.set_build_mode(mode)
 
 
@@ -718,6 +768,13 @@ func _update_camera(delta: float) -> void:
 	camera.look_at(_cam_look_target, Vector3.UP)
 
 
+func _update_stragglers() -> void:
+	if not _spawn_queue.is_empty() or enemies_container.get_child_count() > STRAGGLER_COUNT:
+		return
+	for e in enemies_container.get_children():
+		e.set("is_hunting", true)
+
+
 func _process_wave_spawning(delta: float) -> void:
 	if not _spawn_queue.is_empty():
 		_spawn_timer -= delta
@@ -728,6 +785,8 @@ func _process_wave_spawning(delta: float) -> void:
 				_spawn_armored_pack(int(entry.get("leader", 2)), int(entry.get("escorts", 2)), bool(entry.get("flank", true)))
 			else:
 				_spawn_infected(int(entry.get("kind", 0)), Vector3.INF, bool(entry.get("flank", false)))
+
+	_update_stragglers()
 
 	var alive_count := enemies_container.get_child_count()
 	GameState.enemies_remaining = _count_queued_enemies() + alive_count
@@ -856,7 +915,6 @@ func _complete_wave() -> void:
 	GameState.add_score(GameState.wave * 250)
 	var scrap_bonus := GameState.get_wave_clear_scrap_bonus(GameState.wave)
 	GameState.last_wave_scrap_bonus = GameState.add_scrap(scrap_bonus)
-	GameState.last_wave_credits_bonus = 0
 	GameState.restock_grenades(2)
 	GameState.refill_ammo_between_waves()
 	# Restore both character and all active turrets to full health at the end of the wave
@@ -868,7 +926,7 @@ func _complete_wave() -> void:
 	GameState.emit_toast("WAVE CLEARED — HP & TURRETS RESTORED TO FULL!", Color(0.45, 0.96, 0.56))
 	GameState.wave += 1
 	GameState.save_records()
-	_open_3d_shop(false)
+	GameState.set_phase(GameState.Phase.PERK)
 
 
 func _find_clear_pickup_pos() -> Vector3:
@@ -899,6 +957,8 @@ func _spawn_supply_pickups(count: int) -> void:
 
 
 func _get_cursor_world_pos(override_screen_pos: Vector2 = Vector2(-1.0, -1.0)) -> Vector3:
+	if override_screen_pos.x < 0.0 and player.is_using_gamepad:
+		return player.aim_world_pos
 	var mouse_pos := override_screen_pos if override_screen_pos.x >= 0.0 else (_last_mouse_pos if _last_mouse_pos.x >= 0.0 else get_viewport().get_mouse_position())
 	var ray_origin := camera.project_ray_origin(mouse_pos)
 	var ray_dir := camera.project_ray_normal(mouse_pos)
@@ -1009,6 +1069,7 @@ func _is_build_spot_valid(pos: Vector3, mode: GameState.BuildMode) -> bool:
 
 
 func _try_salvage_defense(click_pos: Vector2 = Vector2(-1.0, -1.0)) -> void:
+	player.suppress_shoot()
 	_update_build_preview(click_pos)
 	if not is_instance_valid(_salvage_target):
 		AudioManager.play_sfx("empty", -3.0)
@@ -1024,6 +1085,7 @@ func _try_salvage_defense(click_pos: Vector2 = Vector2(-1.0, -1.0)) -> void:
 
 
 func _try_place_defense(click_pos: Vector2 = Vector2(-1.0, -1.0)) -> void:
+	player.suppress_shoot()
 	var mode := GameState.build_mode
 	var gid := GameState.get_gear_id_for_mode(mode)
 	if GameState.is_mode_cap_reached(mode):

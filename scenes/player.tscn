@@ -10,10 +10,6 @@ height = 2.05
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dust"]
 albedo_color = Color(0.55, 0.53, 0.48, 0.75)
 
-[sub_resource type="BoxMesh" id="BoxMesh_dust"]
-material = SubResource("StandardMaterial3D_dust")
-size = Vector3(0.14, 0.14, 0.14)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
 transparency = 1
 shading_mode = 0
@@ -52,20 +48,6 @@ visible = false
 light_color = Color(1, 0.72, 0.34, 1)
 light_energy = 1.4
 omni_range = 4.2
-
-[node name="RollParticles" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
-emitting = false
-amount = 14
-lifetime = 0.32
-one_shot = true
-explosiveness = 0.9
-direction = Vector3(0, 1, 0)
-spread = 80.0
-gravity = Vector3(0, -6, 0)
-initial_velocity_min = 1.8
-initial_velocity_max = 4.2
-mesh = SubResource("BoxMesh_dust")
 
 [node name="HurtFlashTimer" type="Timer" parent="."]
 one_shot = true

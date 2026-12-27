@@ -1,5 +1,6 @@
 extends Node
 
+signal background_sleep_changed(sleeping: bool)
 signal noir_filter_changed(enabled: bool)
 
 const POSTPROCESS_SHADER := preload("res://assets/pulp_noir/shaders/pulp_noir_postprocess.gdshader")
@@ -154,10 +155,15 @@ func _setup_offload_system() -> void:
 		""")
 
 
+func is_background_sleeping() -> bool:
+	return _bg_sleeping
+
+
 func _set_background_sleep(sleeping: bool) -> void:
 	if is_offloaded or sleeping == _bg_sleeping:
 		return
 	_bg_sleeping = sleeping
+	background_sleep_changed.emit(sleeping)
 	if sleeping:
 		_bg_prev_muted = AudioServer.is_bus_mute(0)
 		AudioServer.set_bus_mute(0, true)
@@ -288,7 +294,14 @@ func _sweep_tree(root: Node) -> void:
 
 func _on_node_added(node: Node) -> void:
 	if node is MeshInstance3D or node is WorldEnvironment or node is DirectionalLight3D or node is OmniLight3D:
-		call_deferred("_style_node", node)
+		# Pass an id: the node may be freed before the deferred call runs
+		_style_node_by_id.call_deferred(node.get_instance_id())
+
+
+func _style_node_by_id(node_id: int) -> void:
+	var node := instance_from_id(node_id) as Node
+	if node != null:
+		_style_node(node)
 
 
 func _style_node(node: Node) -> void:
@@ -448,17 +461,17 @@ func spawn_comic_popup(world_pos: Vector3, text: String, accent_color: Color = C
 	lbl.modulate = accent_color
 	lbl.outline_modulate = Color(0.0, 0.0, 0.0, 1.0)
 	lbl.outline_size = 22
-	# 2.5D Y-axis locked cylindrical billboarding with crisp non-blurry alpha cutout
+	# Alpha cut would move the label to the opaque pass, where the outline draws over the fill
 	lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	lbl.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	lbl.alpha_cut = Label3D.ALPHA_CUT_DISABLED
 	lbl.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	lbl.no_depth_test = true
 	lbl.render_priority = 12
+	lbl.outline_render_priority = 11
+	scene_root.add_child(lbl)
 	lbl.global_position = world_pos + Vector3(_rng.randf_range(-0.35, 0.35), 0.0, _rng.randf_range(-0.35, 0.35))
 	lbl.rotation_degrees.z = _rng.randf_range(-11.0, 11.0)
 	lbl.scale = Vector3(0.05, 0.05, 0.05)
-
-	scene_root.add_child(lbl)
 
 	var tw := lbl.create_tween()
 	tw.set_parallel(true)

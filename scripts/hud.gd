@@ -4,7 +4,6 @@ signal start_game_pressed
 signal skip_intro_pressed
 signal start_wave_now_pressed
 signal upgrade_chosen(upgrade_id: String)
-signal armory_closed
 signal open_armory_pressed
 signal restart_pressed
 signal go_to_menu_pressed
@@ -14,6 +13,10 @@ signal shop_secondary_pressed
 signal shop_prep_pressed
 signal shop_next_wave_pressed
 
+const SHOP_PAD_HINT := "[D-Pad L/R]: Browse | [A]: Buy / Equip | [Y]: Upgrade | [X]: Ammo | [D-Pad Up]: Repair | [B]: Prep | [Back]: Start Wave"
+const PAD_COMBAT_HINT := "L-Stick: Move (click: Run) | R-Stick: Aim | RT / A: Shoot | LB: Frag | RB: Slash | B: Jump | X: Reload | Y: Swap | Start: Pause"
+const PAD_PREP_HINT := "PREP — [D-Pad L/R]: Pick Trap/Turret | [RT / A]: Place | [B]: Cancel | [D-Pad Up]: 3D Shop | [D-Pad Down]: Salvage | [Back]: Start Wave"
+const STRAGGLER_MARKERS_SCRIPT := preload("res://scripts/straggler_markers.gd")
 const FONT_BOLD := preload("res://assets/fonts/ui_bold.tres")
 const FONT_REGULAR := preload("res://assets/fonts/ui_regular.tres")
 const ONBOARDING_SCRIPT := preload("res://scripts/onboarding_screen.gd")
@@ -25,7 +28,6 @@ const ONBOARDING_SCRIPT := preload("res://scripts/onboarding_screen.gd")
 @onready var hp_bar: ProgressBar = $HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/HpRow/HpBar
 @onready var hp_value_label: Label = $HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/HpRow/HpValue
 @onready var scrap_label: Label = $HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow/ScrapLabel
-@onready var token_label: Label = $HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow/TokenLabel
 @onready var primary_slot_btn: Button = $HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn
 @onready var primary_slot_tag: Label = $HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn/HBox/SlotTag
 @onready var primary_slot_icon: TextureRect = $HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/WeaponSlotsBox/PrimarySlotBtn/HBox/WeaponIcon
@@ -75,33 +77,14 @@ const ONBOARDING_SCRIPT := preload("res://scripts/onboarding_screen.gd")
 @onready var upgrade_overlay: Control = $ModalLayer/ModalSafe/UpgradeOverlay
 @onready var upgrade_title: Label = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow/UpgradeTitle
 @onready var modal_scrap_lbl: Label = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow/ModalScrapLbl
-@onready var modal_token_lbl: Label = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/HeaderRow/ModalTokenLbl
-@onready var perk_tab_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/TabsRow/PerkTabBtn
-@onready var armory_tab_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/TabsRow/ArmoryTabBtn
-@onready var perk_panel: VBoxContainer = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel
 @onready var upgrade_subtitle: Label = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/UpgradeSub
 @onready var upgrade_cards_row: HBoxContainer = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/CardsRow
-@onready var weapons_restock_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/WeaponsHeaderRow/WeaponsRestockBtn
-@onready var weapons_row: HBoxContainer = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/WeaponsRow
-@onready var maintenance_alert_lbl: Label = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/MaintenanceAlertLbl
-@onready var go_crates_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/BottomActionsRow/GoCratesBtn
-@onready var weapons_done_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/PerkPanel/BottomActionsRow/WeaponsDoneBtn
 
-@onready var armory_panel: VBoxContainer = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel
-@onready var maintenance_info_lbl: Label = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow/MaintenanceInfoLbl
-@onready var repair_turrets_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow/RepairTurretsBtn
-@onready var repair_walls_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow/RepairWallsBtn
-@onready var repair_all_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/MaintenanceBar/MaintenanceRow/RepairAllBtn
-@onready var armory_grid: GridContainer = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryGrid
-@onready var restock_ammo_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow/RestockAmmoBtn
-@onready var restock_frag_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow/RestockFragBtn
-@onready var armory_done_btn: Button = $ModalLayer/ModalSafe/UpgradeOverlay/UpgradePanel/UpgradeVBox/ArmoryPanel/ArmoryFooterRow/ArmoryDoneBtn
 
 # 3D Shop minimal HUD overlay
 @onready var shop_overlay: Control = $ModalLayer/ModalSafe/ShopOverlay
 @onready var shop_hp_label: Label = $ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow/ShopHpLabel
 @onready var shop_scrap_label: Label = $ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow/ShopScrapLabel
-@onready var shop_credit_label: Label = $ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow/ShopCreditLabel
 @onready var shop_title_label: Label = $ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopHeaderBox/ShopTitleLabel
 @onready var shop_feedback_label: Label = $ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopHeaderBox/ShopFeedbackLabel
 @onready var shop_ammo_btn: Button = $ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopUtilRow/ShopAmmoBtn
@@ -163,8 +146,8 @@ var _map_cards: Dictionary = {} # map_id -> {btn, title, tag, badge}
 var _character_cards: Dictionary = {} # char_id -> {btn, title, tag, badge}
 var _skin_cards: Dictionary = {} # skin_id -> {btn, name}
 var _salvage_btn: Button = null
-var _prep_armory_mode: bool = false
-var _active_armory_tab: bool = false
+var _perk_input_lock: float = 0.0
+var _perk_choice_ids: Array[String] = []
 var _ammo_fill_style: StyleBoxFlat = null
 var _roll_fill_style: StyleBoxFlat = null
 
@@ -193,20 +176,12 @@ func _ready() -> void:
 	_build_character_selector()
 	_build_skin_selector()
 	_build_onboarding_and_intro_overlays()
+	var markers: Control = STRAGGLER_MARKERS_SCRIPT.new()
+	markers.name = "StragglerMarkers"
+	hud_layer.add_child(markers)
 
-	for btn in [primary_slot_btn, secondary_slot_btn, start_wave_btn, prep_armory_btn, repair_turrets_btn, repair_walls_btn, repair_all_btn, restock_ammo_btn, restock_frag_btn, weapons_restock_btn, weapons_done_btn, audio_toggle_btn, shake_toggle_btn, noir_toggle_btn, resume_btn, pause_restart_btn, pause_menu_btn, offload_btn, shop_ammo_btn, shop_repair_btn, shop_primary_btn, shop_secondary_btn, shop_prep_btn, shop_next_wave_btn]:
+	for btn in [primary_slot_btn, secondary_slot_btn, start_wave_btn, prep_armory_btn, audio_toggle_btn, shake_toggle_btn, noir_toggle_btn, shop_ammo_btn, shop_repair_btn, shop_primary_btn, shop_secondary_btn, shop_prep_btn, shop_next_wave_btn]:
 		btn.focus_mode = Control.FOCUS_NONE
-
-	# Remove Credit (CR) and Upgrade UI elements
-	var hud_tok_icon := get_node_or_null("HUDLayer/SafeMargin/Root/TopRow/StatsPanel/StatsVBox/ScrapRow/TokenIcon") as Control
-	if hud_tok_icon:
-		hud_tok_icon.visible = false
-	token_label.visible = false
-	var shop_cr_icon := get_node_or_null("ModalLayer/ModalSafe/ShopOverlay/ShopTopVBox/ShopTopRow/ShopResPanel/ShopResRow/ShopCreditIcon") as Control
-	if shop_cr_icon:
-		shop_cr_icon.visible = false
-	shop_credit_label.visible = false
-	shop_secondary_btn.visible = false
 
 	primary_slot_btn.pressed.connect(func(): _on_weapon_slot_clicked("primary"))
 	secondary_slot_btn.pressed.connect(func(): _on_weapon_slot_clicked("secondary"))
@@ -254,20 +229,9 @@ func _ready() -> void:
 		restart_pressed.emit()
 	)
 
-	perk_tab_btn.pressed.connect(func(): _switch_modal_tab(false))
-	armory_tab_btn.pressed.connect(func(): _switch_modal_tab(true))
-	go_crates_btn.pressed.connect(func(): _switch_modal_tab(true))
-	armory_done_btn.pressed.connect(_on_armory_done)
-	weapons_done_btn.pressed.connect(_on_armory_done)
-	restock_ammo_btn.pressed.connect(_on_restock_ammo)
-	weapons_restock_btn.pressed.connect(_on_restock_ammo)
-	restock_frag_btn.pressed.connect(_on_restock_frags)
-	repair_turrets_btn.pressed.connect(func(): _on_repair_pressed("turrets"))
-	repair_walls_btn.pressed.connect(func(): _on_repair_pressed("walls"))
-	repair_all_btn.pressed.connect(func(): _on_repair_pressed("all"))
 
-	shop_ammo_btn.pressed.connect(_on_restock_ammo)
-	shop_repair_btn.pressed.connect(func(): _on_repair_pressed("all"))
+	shop_ammo_btn.pressed.connect(restock_ammo)
+	shop_repair_btn.pressed.connect(repair_defenses)
 	shop_primary_btn.pressed.connect(func(): shop_primary_pressed.emit())
 	shop_secondary_btn.pressed.connect(func(): shop_secondary_pressed.emit())
 	shop_prep_btn.pressed.connect(func():
@@ -1013,30 +977,53 @@ func show_intro_radio_line(speaker: String, text: String, emotion: String = "tac
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo():
+		return
 	if GameState.phase == GameState.Phase.PAUSED:
-		if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pad_pause"):
 			get_viewport().set_input_as_handled()
 			AudioManager.play_sfx("ui_click", -3.0, 0.02)
 			toggle_pause_pressed.emit()
+	elif GameState.phase == GameState.Phase.PERK:
+		if event is InputEventKey and event.keycode >= KEY_1 and event.keycode <= KEY_3:
+			var idx: int = event.keycode - KEY_1
+			if idx < _perk_choice_ids.size():
+				get_viewport().set_input_as_handled()
+				_choose_perk(_perk_choice_ids[idx])
 	elif GameState.phase == GameState.Phase.INTRO:
-		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_ESCAPE:
-				get_viewport().set_input_as_handled()
-				AudioManager.play_sfx("ui_click", -3.0, 0.02)
-				skip_intro_pressed.emit()
+		if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			AudioManager.play_sfx("ui_click", -3.0, 0.02)
+			skip_intro_pressed.emit()
 	elif GameState.phase == GameState.Phase.TITLE:
-		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_LEFT or event.keycode == KEY_RIGHT or event.keycode == KEY_A or event.keycode == KEY_D:
-				get_viewport().set_input_as_handled()
-				var idx := GameState.MAP_ORDER.find(GameState.selected_map_id)
-				var step := -1 if (event.keycode == KEY_LEFT or event.keycode == KEY_A) else 1
-				var next_idx := posmod(idx + step, GameState.MAP_ORDER.size())
-				AudioManager.play_sfx("ui_click", -3.0, 0.02)
-				GameState.set_selected_map(GameState.MAP_ORDER[next_idx])
-			elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
-				get_viewport().set_input_as_handled()
-				AudioManager.play_sfx("ui_click", -3.0, 0.02)
-				start_game_pressed.emit()
+		_handle_title_input(event)
+
+
+func _handle_title_input(event: InputEvent) -> void:
+	var is_wasd_left: bool = event is InputEventKey and event.keycode == KEY_A
+	var is_wasd_right: bool = event is InputEventKey and event.keycode == KEY_D
+	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or is_wasd_left or is_wasd_right:
+		var step := -1 if (event.is_action_pressed("ui_left") or is_wasd_left) else 1
+		GameState.set_selected_map(_cycle_id(GameState.MAP_ORDER, GameState.selected_map_id, step))
+	elif event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
+		var step := -1 if event.button_index == JOY_BUTTON_DPAD_UP else 1
+		GameState.set_selected_skin(_cycle_id(GameState.SKIN_ORDER, GameState.selected_skin_id, step))
+	elif event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y:
+		GameState.set_selected_character(_cycle_id(GameState.CHARACTER_ORDER, GameState.selected_character_id, 1))
+	elif event.is_action_pressed("ui_accept") or event.is_action_pressed("pad_pause"):
+		start_game_pressed.emit()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+	AudioManager.play_sfx("ui_click", -3.0, 0.02)
+
+
+func _cycle_id(order: Array, current: String, step: int) -> String:
+	return String(order[posmod(order.find(current) + step, order.size())])
+
+
+func _is_using_gamepad() -> bool:
+	return is_instance_valid(_player_ref) and bool(_player_ref.get("is_using_gamepad"))
 
 
 func set_player_ref(p: Node) -> void:
@@ -1045,11 +1032,6 @@ func set_player_ref(p: Node) -> void:
 
 func set_shop_ref(shop: Node) -> void:
 	_shop_ref = shop
-
-
-func open_armory_panel(from_prep: bool) -> void:
-	_prep_armory_mode = from_prep
-	_active_armory_tab = from_prep
 
 
 func show_shop_feedback(msg: String, color: Color = Color(0.86, 0.94, 0.98)) -> void:
@@ -1146,6 +1128,9 @@ func _process(delta: float) -> void:
 
 	_update_voice_visualizers(delta)
 
+	if _perk_input_lock > 0.0:
+		_perk_input_lock -= delta
+
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0:
@@ -1154,11 +1139,11 @@ func _process(delta: float) -> void:
 	if _shop_feedback_timer > 0.0:
 		_shop_feedback_timer -= delta
 		if _shop_feedback_timer <= 0.0 and is_instance_valid(shop_feedback_label):
-			shop_feedback_label.text = "Hover or click any 3D item to inspect & buy with Scrap!"
+			shop_feedback_label.text = SHOP_PAD_HINT if _is_using_gamepad() else "Hover or click any 3D item to inspect & buy with Scrap!"
 			shop_feedback_label.add_theme_color_override("font_color", Color(0.86, 0.94, 0.98))
 
-	if is_instance_valid(_player_ref) and _player_ref.has_method("get_roll_ready_ratio"):
-		var ratio: float = _player_ref.get_roll_ready_ratio()
+	if is_instance_valid(_player_ref) and _player_ref.has_method("get_jump_ready_ratio"):
+		var ratio: float = _player_ref.get_jump_ready_ratio()
 		roll_bar.value = ratio * 100.0
 		if ratio >= 0.99:
 			roll_status_label.text = "READY"
@@ -1166,7 +1151,7 @@ func _process(delta: float) -> void:
 			if _roll_fill_style:
 				_roll_fill_style.bg_color = Color(0.38, 0.82, 0.44, 1)
 		else:
-			var rem_cd := (1.0 - ratio) * float(_player_ref.base_roll_cooldown) * GameState.roll_cooldown_mult
+			var rem_cd := (1.0 - ratio) * float(_player_ref.JUMP_COOLDOWN) * GameState.jump_cooldown_mult
 			roll_status_label.text = "%.1fs" % rem_cd
 			roll_status_label.add_theme_color_override("font_color", Color(0.96, 0.58, 0.24))
 			if _roll_fill_style:
@@ -1329,7 +1314,6 @@ func refresh_hud() -> void:
 		armor_suffix = " [%s]" % String(ast.get("short", "ARM"))
 	hp_value_label.text = "%d/%d%s" % [int(ceil(GameState.player_hp)), int(ceil(GameState.player_max_hp)), armor_suffix]
 	scrap_label.text = "%d SCRAP" % GameState.scrap
-	token_label.visible = false
 
 	_update_weapon_slot_ui("primary", primary_slot_btn, primary_slot_tag, primary_slot_icon, primary_slot_label, primary_slot_ammo)
 	_update_weapon_slot_ui("secondary", secondary_slot_btn, secondary_slot_tag, secondary_slot_icon, secondary_slot_label, secondary_slot_ammo)
@@ -1478,12 +1462,12 @@ func refresh_hud() -> void:
 		build_status_label.visible = is_prep
 	if is_instance_valid(hint_label):
 		if is_playing:
-			hint_label.text = "WASD: Walk | SHIFT: Run | LMB: Shoot | RMB / G: Frag Grenade | F: Slash | SPACE: Jump | R: Reload | ESC: Pause"
+			hint_label.text = PAD_COMBAT_HINT if _is_using_gamepad() else "WASD: Walk | SHIFT: Run | LMB: Shoot | RMB / G: Frag Grenade | F: Slash | SPACE: Jump | R: Reload | ESC: Pause"
 		else:
-			hint_label.text = "PREP PHASE — [1-8]: Place Defenses | [B]: 3D Shop | [X]: Salvage | [RMB / G]: Frag | Start Wave when ready"
+			hint_label.text = PAD_PREP_HINT if _is_using_gamepad() else "PREP PHASE — [1-8]: Place Defenses | [B]: 3D Shop | [X]: Salvage | [RMB / G]: Frag | Start Wave when ready"
 
 	if GameState.best_wave > 0 or GameState.high_score > 0:
-		title_best_label.text = "BEST WAVE: %d   |   HIGH SCORE: %d" % [GameState.best_wave, GameState.high_score]
+		title_best_label.text = "BEST WAVE REACHED: %d   |   HIGH SCORE: %d" % [GameState.best_wave, GameState.high_score]
 		title_best_label.visible = true
 	else:
 		title_best_label.visible = false
@@ -1491,8 +1475,6 @@ func refresh_hud() -> void:
 	_on_build_mode_changed(GameState.build_mode)
 	if shop_overlay.visible:
 		refresh_shop_bar()
-	if upgrade_overlay.visible:
-		_refresh_armory_ui()
 
 
 func _on_build_mode_changed(mode: GameState.BuildMode) -> void:
@@ -1529,7 +1511,7 @@ func _on_build_mode_changed(mode: GameState.BuildMode) -> void:
 		var is_playing := (GameState.phase == GameState.Phase.PLAYING)
 		if is_playing:
 			build_status_label.visible = false
-			hint_label.text = "WASD: Walk | SHIFT: Run | LMB: Shoot | RMB / G: Frag Grenade | F: Slash | SPACE: Jump | R: Reload | ESC: Pause"
+			hint_label.text = PAD_COMBAT_HINT if _is_using_gamepad() else "WASD: Walk | SHIFT: Run | LMB: Shoot | RMB / G: Frag Grenade | F: Slash | SPACE: Jump | R: Reload | ESC: Pause"
 		else:
 			build_status_label.visible = true
 			build_status_label.text = "SENTRY %d/%d | GATLING %d/%d | ROCKET %d/%d | LASER %d/%d | WALLS %d/%d | WIRES %d/%d  |  [B] 3D Shop | [X] Salvage" % [
@@ -1541,7 +1523,7 @@ func _on_build_mode_changed(mode: GameState.BuildMode) -> void:
 				w_cnt, GameState.MAX_WIRES,
 			]
 			build_status_label.add_theme_color_override("font_color", Color(0.95, 0.80, 0.42))
-			hint_label.text = "PREP PHASE — [1-8]: Place Defenses | [B]: 3D Shop | [X]: Salvage | [RMB / G]: Frag | Start Wave when ready"
+			hint_label.text = PAD_PREP_HINT if _is_using_gamepad() else "PREP PHASE — [1-8]: Place Defenses | [B]: 3D Shop | [X]: Salvage | [RMB / G]: Frag | Start Wave when ready"
 	elif mode == GameState.BuildMode.SALVAGE:
 		build_status_label.text = "SALVAGE MODE — Hover a placed turret, barricade, or trap and Left-Click to reclaim 50% Scrap"
 		build_status_label.add_theme_color_override("font_color", Color(0.98, 0.72, 0.25))
@@ -1570,7 +1552,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 			_onboarding_screen.refresh_all()
 	if is_instance_valid(_intro_overlay):
 		_intro_overlay.visible = (new_phase == GameState.Phase.INTRO)
-	upgrade_overlay.visible = false
+	upgrade_overlay.visible = (new_phase == GameState.Phase.PERK)
 	shop_overlay.visible = (new_phase == GameState.Phase.UPGRADE)
 	pause_overlay.visible = (new_phase == GameState.Phase.PAUSED)
 	gameover_overlay.visible = (new_phase == GameState.Phase.GAMEOVER)
@@ -1585,6 +1567,10 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		if is_instance_valid(_intro_zone_lbl):
 			_intro_zone_lbl.text = "HELICOPTER INSERTION  //  %s" % String(map_info.get("short", "RUINED INTERSECTION"))
 			_intro_zone_lbl.add_theme_color_override("font_color", map_info.get("accent", Color(0.95, 0.65, 0.28)))
+	elif new_phase == GameState.Phase.PERK:
+		toast_label.visible = false
+		_toast_timer = 0.0
+		_populate_upgrade_cards()
 	elif new_phase == GameState.Phase.UPGRADE:
 		toast_label.visible = false
 		_toast_timer = 0.0
@@ -1593,13 +1579,13 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 			shop_title_label.text = "3D SUPPLY ARMORY — WAVE %d CLEARED (+%d SCRAP)" % [cleared_w, GameState.last_wave_scrap_bonus]
 		else:
 			shop_title_label.text = "3D SUPPLY ARMORY — WAVE %d" % GameState.wave
-		shop_feedback_label.text = "Click any 3D item to inspect & buy with Scrap — Defenses deploy FREE!"
+		shop_feedback_label.text = SHOP_PAD_HINT if _is_using_gamepad() else "Click any 3D item to inspect & buy with Scrap — Defenses deploy FREE!"
 		refresh_shop_bar()
 	elif new_phase == GameState.Phase.GAMEOVER:
 		toast_label.visible = false
 		_toast_timer = 0.0
-		gameover_stats_label.text = "WAVES SURVIVED: %d   |   INFECTED SLAIN: %d\nDEFENSES BUILT: %d   |   FINAL SCORE: %d" % [
-			GameState.wave,
+		gameover_stats_label.text = "WAVES CLEARED: %d   |   INFECTED SLAIN: %d\nDEFENSES BUILT: %d   |   FINAL SCORE: %d" % [
+			GameState.wave - 1,
 			GameState.kills,
 			GameState.defenses_built,
 			GameState.score,
@@ -1607,7 +1593,13 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		if GameState.is_new_record:
 			gameover_record_label.text = "NEW SURVIVAL RECORD! (BEST: %d)" % GameState.high_score
 		else:
-			gameover_record_label.text = "BEST WAVE: %d   |   HIGH SCORE: %d" % [GameState.best_wave, GameState.high_score]
+			gameover_record_label.text = "BEST WAVE REACHED: %d   |   HIGH SCORE: %d" % [GameState.best_wave, GameState.high_score]
+
+	if _is_using_gamepad():
+		if new_phase == GameState.Phase.PAUSED:
+			resume_btn.grab_focus()
+		elif new_phase == GameState.Phase.GAMEOVER:
+			redeploy_btn.grab_focus()
 
 	refresh_hud()
 
@@ -1617,7 +1609,6 @@ func refresh_shop_bar() -> void:
 		return
 	shop_hp_label.text = "%d/%d" % [int(ceil(GameState.player_hp)), int(ceil(GameState.player_max_hp))]
 	shop_scrap_label.text = "%d SCRAP" % GameState.scrap
-	shop_credit_label.visible = false
 
 	var inspect_id := GameState.equipped_weapon_id
 	if is_instance_valid(_shop_ref):
@@ -1670,40 +1661,14 @@ func refresh_shop_bar() -> void:
 	else:
 		_style_weapon_btn(shop_primary_btn, Color(0.13, 0.14, 0.16, 0.85), Color(0.32, 0.34, 0.38, 0.75))
 
-	shop_secondary_btn.visible = false
+	var s_label := String(info.get("secondary_label", ""))
+	shop_secondary_btn.visible = (s_label != "")
+	shop_secondary_btn.text = s_label
+	shop_secondary_btn.disabled = not bool(info.get("can_secondary", false))
+	_style_weapon_btn(shop_secondary_btn, Color(0.12, 0.24, 0.30, 0.96), Color(0.42, 0.88, 0.98, 0.95))
 
 
-func _switch_modal_tab(show_armory: bool) -> void:
-	_active_armory_tab = show_armory
-	perk_panel.visible = not show_armory
-	armory_panel.visible = show_armory
-	perk_tab_btn.visible = true
-	perk_tab_btn.text = "WEAPONS ARMORY" if _prep_armory_mode else "PERKS & WEAPONS"
-	upgrade_subtitle.visible = not _prep_armory_mode
-	upgrade_cards_row.visible = not _prep_armory_mode
-	weapons_done_btn.visible = _prep_armory_mode
-	perk_tab_btn.modulate = Color(1.18, 0.95, 0.62) if not show_armory else Color(0.8, 0.8, 0.8)
-	armory_tab_btn.modulate = Color(1.18, 0.95, 0.62) if show_armory else Color(0.8, 0.8, 0.8)
-	armory_done_btn.text = "RETURN TO PREP" if _prep_armory_mode else "BACK TO PERKS & WEAPONS"
-	if show_armory:
-		upgrade_title.text = "DEFENSES & FIELD SUPPLY"
-	elif _prep_armory_mode:
-		upgrade_title.text = "WEAPONS ARMORY"
-	else:
-		upgrade_title.text = "FIELD SUPPLY & WEAPONS"
-	_refresh_armory_ui()
-
-
-func _on_armory_done() -> void:
-	AudioManager.play_sfx("ui_click", -3.0, 0.02)
-	if _prep_armory_mode:
-		_prep_armory_mode = false
-		armory_closed.emit()
-	else:
-		_switch_modal_tab(false)
-
-
-func _on_restock_ammo() -> void:
+func restock_ammo() -> void:
 	if GameState.purchase_ammo_restock():
 		AudioManager.play_sfx("reload_done", -3.0, 0.04)
 		show_shop_feedback("Ammo Restocked!", Color(0.45, 0.94, 0.56))
@@ -1711,30 +1676,15 @@ func _on_restock_ammo() -> void:
 			refresh_shop_bar()
 			if is_instance_valid(_shop_ref) and _shop_ref.has_method("notify_supply_purchase"):
 				_shop_ref.notify_supply_purchase("ammo")
-		if upgrade_overlay.visible:
-			_refresh_armory_ui()
 	else:
 		AudioManager.play_sfx("empty", -3.0)
 		show_shop_feedback("Need %d Scrap or Ammo already full!" % GameState.AMMO_RESTOCK_COST, Color(0.96, 0.45, 0.32))
 
 
-func _on_restock_frags() -> void:
-	if GameState.purchase_grenade_restock():
-		AudioManager.play_sfx("pickup", -3.0, 0.04)
-		_refresh_armory_ui()
-	else:
-		AudioManager.play_sfx("empty", -3.0)
-
-
-func _on_repair_pressed(scope: String) -> void:
-	var res := 0
-	if scope == "turrets":
-		res = GameState.purchase_repair_turrets()
-	elif scope == "walls":
-		res = GameState.purchase_repair_barricades()
-	else:
-		res = GameState.purchase_repair_all()
-
+func repair_defenses() -> void:
+	if not shop_repair_btn.visible:
+		return
+	var res := GameState.purchase_repair_all()
 	if res > 0:
 		AudioManager.play_sfx("place", -2.5, 0.04)
 		show_shop_feedback("Repaired %d damaged defense(s)!" % res, Color(0.45, 0.94, 0.56))
@@ -1742,153 +1692,9 @@ func _on_repair_pressed(scope: String) -> void:
 			refresh_shop_bar()
 			if is_instance_valid(_shop_ref) and _shop_ref.has_method("notify_supply_purchase"):
 				_shop_ref.notify_supply_purchase("repair")
-		if upgrade_overlay.visible:
-			_refresh_armory_ui()
 	else:
 		AudioManager.play_sfx("empty", -3.0)
 		show_shop_feedback("Not enough Scrap to repair!", Color(0.96, 0.45, 0.32))
-
-
-func _refresh_armory_ui() -> void:
-	modal_scrap_lbl.text = "%d SCRAP" % GameState.scrap
-	modal_token_lbl.visible = false
-	armory_tab_btn.text = "DEFENSES & SUPPLY"
-	go_crates_btn.text = "DEFENSES & SUPPLY"
-
-	var maint := GameState.get_maintenance_summary()
-	var t_count := int(maint["turret_count"])
-	var t_cap := int(maint["turret_cap"])
-	var t_dmg := int(maint["damaged_turrets"])
-	var t_cost := int(maint["turret_repair_cost"])
-	var b_count := int(maint["barricade_count"])
-	var b_cap := int(maint["barricade_cap"])
-	var w_count := int(maint["wire_count"])
-	var w_cap := int(maint["wire_cap"])
-	var b_dmg := int(maint["damaged_barricades"])
-	var b_cost := int(maint["barricade_repair_cost"])
-	var tot_dmg := int(maint["total_damaged"])
-	var tot_cost := int(maint["total_repair_cost"])
-
-	maintenance_alert_lbl.visible = (tot_dmg > 0)
-	if tot_dmg > 0:
-		maintenance_alert_lbl.text = "PERIMETER ALERT: %d damaged defense(s) — Full Repair: %d Scrap (Manage in Armory)" % [tot_dmg, tot_cost]
-
-	maintenance_info_lbl.text = "REPAIRS  |  TURRETS %d/%d (%d DMG)  |  WALLS %d/%d (%d DMG)  |  WIRES %d/%d" % [t_count, t_cap, t_dmg, b_count, b_cap, b_dmg, w_count, w_cap]
-	if t_dmg > 0:
-		repair_turrets_btn.text = "TURRETS (%d)" % t_cost
-		repair_turrets_btn.disabled = GameState.scrap < t_cost
-	else:
-		repair_turrets_btn.text = "TURRETS OK"
-		repair_turrets_btn.disabled = true
-
-	if b_dmg > 0:
-		repair_walls_btn.text = "WALLS (%d)" % b_cost
-		repair_walls_btn.disabled = GameState.scrap < b_cost
-	else:
-		repair_walls_btn.text = "WALLS OK"
-		repair_walls_btn.disabled = true
-
-	if tot_dmg > 0:
-		repair_all_btn.text = "REPAIR ALL (%d)" % tot_cost
-		repair_all_btn.disabled = GameState.scrap < tot_cost
-	else:
-		repair_all_btn.text = "ALL OK"
-		repair_all_btn.disabled = true
-
-	var ammo_full := not GameState.is_any_carried_weapon_needing_ammo()
-	restock_ammo_btn.text = "AMMO FULL" if ammo_full else ("RESTOCK AMMO (%d SCRAP)" % GameState.AMMO_RESTOCK_COST)
-	restock_ammo_btn.disabled = (ammo_full or GameState.scrap < GameState.AMMO_RESTOCK_COST)
-	if is_instance_valid(weapons_restock_btn):
-		weapons_restock_btn.text = "AMMO FULL" if ammo_full else ("RESTOCK AMMO (%d SCRAP)" % GameState.AMMO_RESTOCK_COST)
-		weapons_restock_btn.disabled = (ammo_full or GameState.scrap < GameState.AMMO_RESTOCK_COST)
-
-	var max_f := GameState.get_grenade_max_ammo()
-	restock_frag_btn.text = "RESTOCK +2 FRAGS (%d) [%d/%d]" % [GameState.GRENADE_RESTOCK_COST, GameState.grenade_ammo, max_f]
-	restock_frag_btn.disabled = (GameState.grenade_ammo >= max_f or GameState.scrap < GameState.GRENADE_RESTOCK_COST)
-
-	_refresh_weapons_ui()
-
-	for c in armory_grid.get_children():
-		c.queue_free()
-
-	for gid in GameState.GEAR_ORDER:
-		var info: Dictionary = GameState.GEAR_CATALOG[gid]
-		var stock := GameState.get_gear_stock(gid)
-		var lim := GameState.get_gear_limit(gid)
-		var cur := GameState.get_active_count_for_gear(gid)
-		var cap_reached := GameState.is_gear_purchase_cap_reached(gid)
-		var buy_cost := GameState.get_gear_buy_cost(gid)
-
-		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(168, 0)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 3)
-		card.add_child(vb)
-
-		var top := HBoxContainer.new()
-		top.add_theme_constant_override("separation", 6)
-		vb.add_child(top)
-
-		var ic := TextureRect.new()
-		ic.custom_minimum_size = Vector2(28, 28)
-		ic.texture = load(String(info["icon"]))
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.modulate = Color.WHITE if stock > 0 else Color(0.72, 0.72, 0.75)
-		top.add_child(ic)
-
-		var name_v := VBoxContainer.new()
-		name_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_v.add_theme_constant_override("separation", 0)
-		top.add_child(name_v)
-
-		var nm := Label.new()
-		nm.text = String(info["short"])
-		nm.add_theme_font_override("font", FONT_BOLD)
-		nm.add_theme_font_size_override("font_size", 13)
-		name_v.add_child(nm)
-
-		var lv_lbl := Label.new()
-		if gid == "grenade":
-			lv_lbl.text = "CARRIED %d/%d" % [GameState.grenade_ammo, GameState.get_grenade_max_ammo()]
-		elif lim > 0:
-			lv_lbl.text = "READY %d • ON FIELD %d/%d" % [stock, cur, lim]
-		else:
-			lv_lbl.text = "READY: %d" % stock
-		lv_lbl.add_theme_font_override("font", FONT_BOLD)
-		lv_lbl.add_theme_font_size_override("font_size", 11)
-		lv_lbl.add_theme_color_override("font_color", Color(0.42, 0.88, 0.55) if stock > 0 else Color(0.85, 0.78, 0.58))
-		name_v.add_child(lv_lbl)
-
-		var stat_lbl := Label.new()
-		stat_lbl.text = _get_gear_stat_summary(gid)
-		stat_lbl.add_theme_font_override("font", FONT_REGULAR)
-		stat_lbl.add_theme_font_size_override("font_size", 11)
-		stat_lbl.add_theme_color_override("font_color", Color(0.78, 0.78, 0.76))
-		stat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		vb.add_child(stat_lbl)
-
-		var buy_btn := Button.new()
-		buy_btn.focus_mode = Control.FOCUS_NONE
-		buy_btn.add_theme_font_size_override("font_size", 11)
-		if cap_reached:
-			buy_btn.text = "CAP REACHED"
-			buy_btn.disabled = true
-		else:
-			buy_btn.text = "BUY (%d SCRAP)" % buy_cost
-			buy_btn.disabled = GameState.scrap < buy_cost
-			var cap_gid: String = gid
-			buy_btn.pressed.connect(func():
-				if GameState.buy_gear(cap_gid):
-					AudioManager.play_sfx("crate_open", -4.0, 0.05)
-					_refresh_armory_ui()
-				else:
-					AudioManager.play_sfx("empty", -3.0)
-			)
-		vb.add_child(buy_btn)
-		armory_grid.add_child(card)
 
 
 func _style_weapon_btn(btn: Button, bg: Color, border: Color) -> void:
@@ -1919,208 +1725,28 @@ func _style_weapon_btn(btn: Button, bg: Color, border: Color) -> void:
 	btn.add_theme_stylebox_override("disabled", sb_dis)
 
 
-func _refresh_weapons_ui() -> void:
-	if not is_instance_valid(weapons_row):
-		return
-	for c in weapons_row.get_children():
-		c.queue_free()
-
-	for wid_raw in GameState.WEAPON_ORDER:
-		var wid := String(wid_raw)
-		var cat: Dictionary = GameState.WEAPON_CATALOG[wid]
-		var owned := GameState.is_weapon_owned(wid)
-		var equipped := (GameState.equipped_weapon_id == wid)
-		var assigned_slot := GameState.get_slot_for_weapon(wid)
-		var slot_type := GameState.get_weapon_slot_type(wid)
-		var slot_cap := "PRI/SEC" if slot_type == "both" else ("PRI" if slot_type == "primary" else "SEC")
-		var lv := GameState.DEFAULT_ITEM_LEVEL
-		var st := GameState.get_weapon_stats(wid, lv)
-		var price := GameState.get_weapon_buy_cost(wid)
-
-		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(142, 0)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-		var card_sb := StyleBoxFlat.new()
-		card_sb.corner_radius_top_left = 6
-		card_sb.corner_radius_top_right = 6
-		card_sb.corner_radius_bottom_right = 6
-		card_sb.corner_radius_bottom_left = 6
-		card_sb.border_width_left = 2
-		card_sb.border_width_top = 2
-		card_sb.border_width_right = 2
-		card_sb.border_width_bottom = 2
-		card_sb.content_margin_left = 7.0
-		card_sb.content_margin_right = 7.0
-		card_sb.content_margin_top = 6.0
-		card_sb.content_margin_bottom = 6.0
-		if equipped:
-			card_sb.bg_color = Color(0.10, 0.15, 0.11, 0.96)
-			card_sb.border_color = Color(0.42, 0.92, 0.52, 0.98)
-		elif assigned_slot != "":
-			card_sb.bg_color = Color(0.10, 0.13, 0.16, 0.94)
-			card_sb.border_color = Color(0.40, 0.78, 0.94, 0.92)
-		elif owned:
-			card_sb.bg_color = Color(0.11, 0.12, 0.14, 0.94)
-			card_sb.border_color = Color(0.76, 0.54, 0.24, 0.92)
-		else:
-			card_sb.bg_color = Color(0.08, 0.09, 0.10, 0.90)
-			card_sb.border_color = Color(0.32, 0.34, 0.38, 0.80)
-		card.add_theme_stylebox_override("panel", card_sb)
-
-		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 3)
-		card.add_child(vb)
-
-		var top := HBoxContainer.new()
-		top.add_theme_constant_override("separation", 5)
-		vb.add_child(top)
-
-		var ic := TextureRect.new()
-		ic.custom_minimum_size = Vector2(28, 28)
-		ic.texture = load(String(cat["icon"]))
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.modulate = Color.WHITE if owned else Color(0.72, 0.72, 0.76)
-		top.add_child(ic)
-
-		var title_v := VBoxContainer.new()
-		title_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		title_v.add_theme_constant_override("separation", 0)
-		top.add_child(title_v)
-
-		var meta_row := HBoxContainer.new()
-		meta_row.add_theme_constant_override("separation", 3)
-		title_v.add_child(meta_row)
-
-		var cat_lbl := Label.new()
-		cat_lbl.text = slot_cap if assigned_slot == "" else assigned_slot.left(3).to_upper()
-		cat_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cat_lbl.add_theme_font_override("font", FONT_BOLD)
-		cat_lbl.add_theme_font_size_override("font_size", 10)
-		cat_lbl.add_theme_color_override("font_color", Color(0.45, 0.90, 0.98) if assigned_slot != "" else (Color(0.95, 0.68, 0.28) if owned else Color(0.68, 0.72, 0.76)))
-		meta_row.add_child(cat_lbl)
-
-		var lv_lbl := Label.new()
-		lv_lbl.text = ("OWNED" if owned else ("%d SCR" % price))
-		lv_lbl.add_theme_font_override("font", FONT_BOLD)
-		lv_lbl.add_theme_font_size_override("font_size", 10)
-		lv_lbl.add_theme_color_override("font_color", Color(0.45, 0.94, 0.56) if equipped else (Color(0.55, 0.86, 0.98) if owned else Color(0.96, 0.72, 0.30)))
-		meta_row.add_child(lv_lbl)
-
-		var nm := Label.new()
-		nm.text = String(cat["short"]).to_upper()
-		nm.add_theme_font_override("font", FONT_BOLD)
-		nm.add_theme_font_size_override("font_size", 11)
-		nm.add_theme_color_override("font_color", Color(0.96, 0.95, 0.92))
-		title_v.add_child(nm)
-
-		var stats_lbl := Label.new()
-		if bool(st.get("is_launcher", false)):
-			stats_lbl.text = "AOE %d | %.1fm\nMAG %d | 100%% AP" % [
-				int(round(float(st["damage"]))),
-				float(st["splash_radius"]),
-				int(st["mag_size"]),
-			]
-		else:
-			stats_lbl.text = "DMG %d | %d RPM\nMAG %d | RLD %.2fs" % [
-				int(round(float(st["damage"]))),
-				int(st["rpm"]),
-				int(st["mag_size"]),
-				float(st["reload_time"]),
-			]
-		stats_lbl.add_theme_font_override("font", FONT_REGULAR)
-		stats_lbl.add_theme_font_size_override("font_size", 10)
-		stats_lbl.add_theme_color_override("font_color", Color(0.90, 0.90, 0.88))
-		vb.add_child(stats_lbl)
-
-		var trait_lbl := Label.new()
-		trait_lbl.text = "%s\n%s" % [String(st["attachment"]), String(st["trait"])]
-		trait_lbl.add_theme_font_override("font", FONT_REGULAR)
-		trait_lbl.add_theme_font_size_override("font_size", 9)
-		trait_lbl.add_theme_color_override("font_color", Color(0.68, 0.80, 0.86))
-		trait_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		trait_lbl.custom_minimum_size = Vector2(0, 26)
-		vb.add_child(trait_lbl)
-
-		var cap_wid: String = wid
-		var action_btn := Button.new()
-		action_btn.focus_mode = Control.FOCUS_NONE
-		action_btn.add_theme_font_size_override("font_size", 10)
-		if not owned:
-			action_btn.text = "BUY (%d)" % price
-			action_btn.disabled = GameState.scrap < price
-			_style_weapon_btn(action_btn, Color(0.28, 0.20, 0.10, 0.96), Color(0.92, 0.62, 0.22, 0.95))
-			action_btn.pressed.connect(func():
-				if GameState.buy_weapon(cap_wid):
-					AudioManager.play_sfx("weapon_upgrade", -2.0, 0.03)
-					_refresh_armory_ui()
-				else:
-					AudioManager.play_sfx("empty", -3.0)
-			)
-		elif equipped:
-			action_btn.text = "%s ACTIVE" % (assigned_slot.left(3).to_upper() if assigned_slot != "" else "EQUIPPED")
-			action_btn.disabled = true
-			_style_weapon_btn(action_btn, Color(0.14, 0.28, 0.16, 0.96), Color(0.42, 0.92, 0.52, 0.95))
-			action_btn.add_theme_color_override("font_disabled_color", Color(0.58, 0.98, 0.64))
-		elif assigned_slot != "":
-			action_btn.text = "SWAP (%s)" % assigned_slot.left(3).to_upper()
-			_style_weapon_btn(action_btn, Color(0.14, 0.24, 0.30, 0.96), Color(0.46, 0.84, 0.96, 0.95))
-			action_btn.pressed.connect(func():
-				if GameState.equip_weapon(cap_wid):
-					AudioManager.play_sfx("weapon_swap", -3.0, 0.03)
-					_refresh_armory_ui()
-			)
-		else:
-			action_btn.text = "EQUIP (%s)" % slot_cap
-			_style_weapon_btn(action_btn, Color(0.16, 0.22, 0.26, 0.96), Color(0.46, 0.78, 0.94, 0.95))
-			action_btn.pressed.connect(func():
-				if GameState.equip_weapon(cap_wid):
-					AudioManager.play_sfx("weapon_swap", -3.0, 0.03)
-					_refresh_armory_ui()
-			)
-		vb.add_child(action_btn)
-		weapons_row.add_child(card)
-
-
-func _get_gear_stat_summary(gid: String) -> String:
-	match gid:
-		"sentry", "gatling":
-			var st := GameState.get_turret_stats(gid)
-			return "DMG %d | HP %d" % [int(round(st["damage"])), int(round(st["max_hp"]))]
-		"rocket":
-			var st := GameState.get_turret_stats("rocket")
-			return "AOE %d | HP %d" % [int(round(st["damage"])), int(round(st["max_hp"]))]
-		"laser":
-			var st := GameState.get_turret_stats("laser")
-			return "BEAM %d | 100%% AP | HP %d" % [int(round(st["damage"])), int(round(st["max_hp"]))]
-		"wire":
-			var st := GameState.get_wire_stats()
-			return "SHOCK %d/s | 3s x3" % int(round(st["dps"]))
-		"mine":
-			var st := GameState.get_mine_stats()
-			return "BLAST %d | %.1fm" % [int(round(st["damage"])), float(st["blast_radius"])]
-		"wood_barricade", "metal_barricade":
-			var st := GameState.get_barricade_stats(gid)
-			return "WALL HP %d" % int(round(st["max_hp"]))
-		"grenade":
-			var st := GameState.get_grenade_stats()
-			return "DMG %d | %d/%d" % [int(round(st["damage"])), GameState.grenade_ammo, int(st["max_ammo"])]
-		_:
-			return ""
-
-
 func _populate_upgrade_cards() -> void:
 	for child in upgrade_cards_row.get_children():
+		upgrade_cards_row.remove_child(child)
 		child.queue_free()
+	# Jump and confirm share a button, so ignore input briefly after the wave ends.
+	_perk_input_lock = 0.45
 
 	var bonus_txt := (" (+%d SCRAP)" % GameState.last_wave_scrap_bonus) if GameState.last_wave_scrap_bonus > 0 else ""
-	upgrade_subtitle.text = "WAVE %d CLEARED%s — UPGRADE WEAPONS & PICK A PERK FOR WAVE %d" % [GameState.wave - 1, bonus_txt, GameState.wave]
+	upgrade_subtitle.text = "WAVE %d CLEARED%s — CHOOSE ONE PERK FOR WAVE %d" % [GameState.wave - 1, bonus_txt, GameState.wave]
+	upgrade_title.text = "FIELD PERK"
+	modal_scrap_lbl.text = "%d SCRAP" % GameState.scrap
 	var choices := GameState.pick_random_upgrades(3)
 
-	for upg in choices:
+	var pick_btns: Array[Button] = []
+	_perk_choice_ids.clear()
+	for i in range(choices.size()):
+		var upg: Dictionary = choices[i]
+		var upg_id := String(upg["id"])
+		var rank := GameState.get_perk_rank(upg_id)
+		var is_capstone := not GameState.is_perk_repeatable(upg_id) and rank + 1 == GameState.MAX_PERK_RANK
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(215, 162)
+		card.custom_minimum_size = Vector2(240, 190)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 		var vbox := VBoxContainer.new()
@@ -2145,6 +1771,8 @@ func _populate_upgrade_cards() -> void:
 
 		var tag_lbl := Label.new()
 		tag_lbl.text = String(upg["tag"])
+		if not GameState.is_perk_repeatable(upg_id):
+			tag_lbl.text += "  •  RANK %d/%d" % [rank + 1, GameState.MAX_PERK_RANK]
 		tag_lbl.add_theme_font_override("font", FONT_BOLD)
 		tag_lbl.add_theme_font_size_override("font_size", 10)
 		tag_lbl.add_theme_color_override("font_color", Color(0.92, 0.56, 0.22))
@@ -2159,6 +1787,8 @@ func _populate_upgrade_cards() -> void:
 
 		var desc_lbl := Label.new()
 		desc_lbl.text = String(upg["desc"])
+		if is_capstone:
+			desc_lbl.text += "\n%s — %s" % [String(upg["capstone"]).to_upper(), String(upg["capstone_desc"])]
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		desc_lbl.add_theme_font_override("font", FONT_REGULAR)
@@ -2167,18 +1797,28 @@ func _populate_upgrade_cards() -> void:
 		vbox.add_child(desc_lbl)
 
 		var pick_btn := Button.new()
-		pick_btn.text = "SELECT PERK"
-		pick_btn.focus_mode = Control.FOCUS_NONE
+		pick_btn.text = "SELECT [%d]" % (i + 1)
 		pick_btn.add_theme_font_size_override("font_size", 12)
 		_style_weapon_btn(pick_btn, Color(0.20, 0.22, 0.24, 0.96), Color(0.76, 0.46, 0.22, 0.95))
-		var upg_id := String(upg["id"])
-		pick_btn.pressed.connect(func():
-			AudioManager.play_sfx("ui_click", -2.5, 0.02)
-			upgrade_chosen.emit(upg_id)
-		)
+		pick_btn.pressed.connect(_choose_perk.bind(upg_id))
 		vbox.add_child(pick_btn)
 
 		upgrade_cards_row.add_child(card)
+		pick_btns.append(pick_btn)
+		_perk_choice_ids.append(upg_id)
+
+	for i in range(pick_btns.size()):
+		pick_btns[i].focus_neighbor_left = pick_btns[i].get_path_to(pick_btns[posmod(i - 1, pick_btns.size())])
+		pick_btns[i].focus_neighbor_right = pick_btns[i].get_path_to(pick_btns[(i + 1) % pick_btns.size()])
+	if not pick_btns.is_empty():
+		pick_btns[0].grab_focus()
+
+
+func _choose_perk(perk_id: String) -> void:
+	if GameState.phase != GameState.Phase.PERK or _perk_input_lock > 0.0:
+		return
+	AudioManager.play_sfx("ui_click", -2.5, 0.02)
+	upgrade_chosen.emit(perk_id)
 
 
 func show_toast(msg: String, color: Color = Color(0.95, 0.72, 0.30)) -> void:

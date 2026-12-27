@@ -17,6 +17,10 @@ enum Kind {
 const ACID_SCENE := preload("res://scenes/acid_projectile.tscn")
 const BEHEMOTH_SLAM_RADIUS := 4.6
 
+const KNOCKBACK_DECAY := 9.0
+const STUCK_CHECK_INTERVAL := 0.7
+const STUCK_MIN_TRAVEL := 0.30
+
 @export var kind: Kind = Kind.SHAMBLER
 @export var max_hp: float = 65.0
 @export var move_speed: float = 3.2
@@ -59,6 +63,13 @@ var _hit_flash_t: float = 0.0
 var _hit_stagger_t: float = 0.0
 var _hit_tilt_local: Vector3 = Vector3.BACK
 var _knockback_vel: Vector3 = Vector3.ZERO
+# Set by Main on the last few enemies of a wave so they stop keeping their distance
+var is_hunting: bool = false
+var _stuck_check_t: float = 0.0
+var _stuck_check_pos: Vector3 = Vector3.ZERO
+var _detour_t: float = 0.0
+var _detour_side: float = 1.0
+var _detour_count: int = 0
 var _melee_anim_t: float = 0.0
 var _melee_side: bool = false
 var _spit_recoil_t: float = 0.0
@@ -119,6 +130,19 @@ func get_boss_display_name() -> String:
 	return "PLAGUE BEHEMOTH"
 
 
+# Weapons start at level 1, so the first waves are softer.
+func _get_early_wave_hp_mult(wave_num: int) -> float:
+	match wave_num:
+		1:
+			return 0.65
+		2:
+			return 0.75
+		3:
+			return 0.88
+		_:
+			return 1.0
+
+
 func setup(enemy_kind: Kind, wave_num: int, player_node: Node3D, flank_defenses: bool = false, escort_leader: Node3D = null, escort_offset: Vector3 = Vector3.ZERO) -> void:
 	kind = enemy_kind
 	_player_ref = player_node
@@ -126,7 +150,7 @@ func setup(enemy_kind: Kind, wave_num: int, player_node: Node3D, flank_defenses:
 	_escort_leader = escort_leader
 	_escort_offset = escort_offset
 	_aggro_scale = maxf(0.72, 1.0 - float(maxi(0, wave_num - 2)) * 0.045)
-	var wave_scale := 1.0 + float(maxi(0, wave_num - 1)) * 0.14
+	var wave_scale := (1.0 + float(maxi(0, wave_num - 1)) * 0.14) * _get_early_wave_hp_mult(wave_num)
 
 	match kind:
 		Kind.SHAMBLER:
@@ -140,7 +164,7 @@ func setup(enemy_kind: Kind, wave_num: int, player_node: Node3D, flank_defenses:
 				move_speed *= 1.07
 			attack_damage = 11.0
 		Kind.BRUTE:
-			max_hp = 235.0 * (1.0 + float(maxi(0, wave_num - 2)) * 0.18)
+			max_hp = 235.0 * (1.0 + float(maxi(0, wave_num - 2)) * 0.18) * _get_early_wave_hp_mult(wave_num)
 			move_speed = 2.45 + minf(0.80, float(wave_num - 2) * 0.07)
 			attack_damage = 28.0
 		Kind.SPITTER:
@@ -149,11 +173,11 @@ func setup(enemy_kind: Kind, wave_num: int, player_node: Node3D, flank_defenses:
 			attack_damage = 14.0
 			_spit_cooldown = randf_range(0.9, 1.8) * _aggro_scale
 		Kind.BLOATER:
-			max_hp = 130.0 * (1.0 + float(maxi(0, wave_num - 3)) * 0.15)
+			max_hp = 130.0 * (1.0 + float(maxi(0, wave_num - 3)) * 0.15) * _get_early_wave_hp_mult(wave_num)
 			move_speed = 2.25 + minf(0.65, float(wave_num - 3) * 0.06)
 			attack_damage = 38.0
 		Kind.JUGGERNAUT:
-			max_hp = 420.0 * (1.0 + float(maxi(0, wave_num - 3)) * 0.20)
+			max_hp = 420.0 * (1.0 + float(maxi(0, wave_num - 3)) * 0.20) * _get_early_wave_hp_mult(wave_num)
 			move_speed = 1.95 + minf(0.55, float(wave_num - 3) * 0.06)
 			attack_damage = 40.0
 		Kind.CRUSHER:
@@ -381,6 +405,8 @@ func _physics_process(delta: float) -> void:
 	if GameState.phase != GameState.Phase.PLAYING:
 		velocity = Vector3.ZERO
 		return
+
+	_apply_knockback_motion(delta)
 
 	_anim_t += delta
 	if _attack_cooldown > 0.0:
@@ -632,6 +658,7 @@ func _physics_process(delta: float) -> void:
 		var leader_spd := float(_escort_leader.get("move_speed"))
 		if dist < 1.4:
 			current_speed = minf(current_speed, leader_spd * 1.05)
+	_update_stuck_state(delta, player_dist > melee_range + 0.4 and _attack_cooldown <= 0.0)
 	velocity = steer_dir * current_speed
 	move_and_slide()
 	global_position.y = 0.0
@@ -1213,11 +1240,12 @@ func _process_spitter(delta: float, player_pos: Vector3, player_dist: float) -> 
 	var move_dir := Vector3.ZERO
 	if player_dist < 3.8:
 		move_dir = _steer_around_cover(-dir_to_player)
-	elif aim_dist > 10.5:
+	elif aim_dist > (5.0 if is_hunting else 10.5):
 		move_dir = _steer_around_cover(dir_to_aim)
 	elif aim_dist < 4.5:
 		move_dir = _steer_around_cover(-dir_to_aim)
 
+	_update_stuck_state(delta, move_dir.length_squared() > 0.02)
 	velocity = move_dir * move_speed * minf(_slow_factor, _shock_slow_factor)
 	move_and_slide()
 	global_position.y = 0.0
@@ -1237,7 +1265,38 @@ func _launch_acid_spit(target_pos: Vector3) -> void:
 		AudioManager.play_sfx("acid_spit", -6.0, 0.10, 90)
 
 
+# Local steering can press into a corner forever. When an enemy that wants to move makes no
+# progress, commit to one side for a while; each repeat flips the side and lasts longer.
+func _update_stuck_state(delta: float, wants_to_move: bool) -> void:
+	_detour_t = maxf(0.0, _detour_t - delta)
+	if not wants_to_move:
+		_stuck_check_t = 0.0
+		_stuck_check_pos = global_position
+		return
+	_stuck_check_t += delta
+	if _stuck_check_t < STUCK_CHECK_INTERVAL:
+		return
+	var travelled := global_position.distance_to(_stuck_check_pos)
+	_stuck_check_t = 0.0
+	_stuck_check_pos = global_position
+	if travelled < STUCK_MIN_TRAVEL * minf(_slow_factor, _shock_slow_factor) and _is_touching_static_body():
+		_detour_side = -_detour_side if _detour_count > 0 else (1.0 if randf() < 0.5 else -1.0)
+		_detour_count = mini(_detour_count + 1, 4)
+		_detour_t = 0.55 * float(_detour_count)
+	elif _detour_t <= 0.0:
+		_detour_count = maxi(0, _detour_count - 1)
+
+
+func _is_touching_static_body() -> bool:
+	for i in range(get_slide_collision_count()):
+		if get_slide_collision(i).get_collider() is StaticBody3D:
+			return true
+	return false
+
+
 func _steer_around_cover(desired: Vector3) -> Vector3:
+	if _detour_t > 0.0:
+		return desired.rotated(Vector3.UP, _detour_side * deg_to_rad(100.0))
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return desired
@@ -1366,6 +1425,15 @@ func _spawn_electric_sparks(pos: Vector3, count: int) -> void:
 	var root := get_tree().current_scene
 	if root:
 		RigHelper.spawn_dust_burst(root, pos, Color(0.38, 0.94, 1.0), count, 4.8, 0.24, 0.075)
+
+
+func _apply_knockback_motion(delta: float) -> void:
+	if _knockback_vel.length_squared() < 0.01:
+		_knockback_vel = Vector3.ZERO
+		return
+	move_and_collide(_knockback_vel * delta)
+	global_position.y = 0.0
+	_knockback_vel *= exp(-KNOCKBACK_DECAY * delta)
 
 
 func apply_knockback(shot_dir: Vector3, strength: float) -> void:

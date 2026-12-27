@@ -484,7 +484,6 @@ func _build_pedestal(item_id: String) -> void:
 	hover_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(hover_ring)
 
-	# 3D level pips removed (no level system — all items default to Lv 3)
 	var pip_meshes: Array[MeshInstance3D] = []
 
 	# Rotating floating 3D asset showcase pivot
@@ -780,6 +779,14 @@ func select_item(item_id: String) -> void:
 	selected_item_changed.emit(_selected_id)
 
 
+func select_adjacent_item(step: int) -> void:
+	if not is_open or is_animating or _pedestals.is_empty():
+		return
+	var ids := _pedestals.keys()
+	_hovered_id = ""
+	select_item(String(ids[posmod(ids.find(_selected_id) + step, ids.size())]))
+
+
 func _trigger_soldier_reaction(category: String, anim_kind: String = "pump") -> void:
 	if not is_open or not is_instance_valid(_soldier):
 		return
@@ -819,6 +826,7 @@ func notify_supply_purchase(_kind: String = "supply") -> void:
 func trigger_primary_on_selected() -> void:
 	if is_animating or _selected_id == "":
 		return
+	_selected_id = get_active_inspect_id()
 	var res := GameState.execute_shop_primary(_selected_id)
 	var ok := bool(res.get("ok", false))
 	if ok:
@@ -833,6 +841,7 @@ func trigger_primary_on_selected() -> void:
 func trigger_secondary_on_selected() -> void:
 	if is_animating or _selected_id == "":
 		return
+	_selected_id = get_active_inspect_id()
 	var res := GameState.execute_shop_secondary(_selected_id)
 	var ok := bool(res.get("ok", false))
 	if ok:
