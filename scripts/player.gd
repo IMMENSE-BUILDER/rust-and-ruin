@@ -97,6 +97,8 @@ var _sword_slash_duration: float = 0.20
 var _sword_cooldown: float = 0.0
 var _sword_combo_step: int = 0
 var _perfect_dodge_t: float = 0.0
+# Immunity left over from before the jump; hits it absorbs are not dodges.
+var _prior_immunity_t: float = 0.0
 var _since_shot: float = 1.0
 var _burst_shots: int = 0
 var _burst_weapon: String = ""
@@ -451,6 +453,7 @@ func _physics_process(delta: float) -> void:
 		_recoil_kick = move_toward(_recoil_kick, 0.0, delta * 13.0)
 	_since_shot += delta
 	_perfect_dodge_t = maxf(0.0, _perfect_dodge_t - delta)
+	_prior_immunity_t = maxf(0.0, _prior_immunity_t - delta)
 	if _throw_anim_t > 0.0:
 		_throw_anim_t = maxf(0.0, _throw_anim_t - delta)
 	if _land_squash > 0.0:
@@ -975,7 +978,8 @@ func _start_jump() -> void:
 	_jump_y = 0.02
 	_takeoff_stretch = 1.0
 	_jump_cooldown_left = maxf(0.25, JUMP_COOLDOWN * GameState.jump_cooldown_mult)
-	_perfect_dodge_t = PERFECT_DODGE_WINDOW if invuln_timer <= 0.0 else 0.0
+	_perfect_dodge_t = PERFECT_DODGE_WINDOW
+	_prior_immunity_t = invuln_timer
 	invuln_timer = maxf(invuln_timer, 0.34 + GameState.jump_invuln_bonus)
 	var root_scene := get_tree().current_scene
 	if root_scene:
@@ -1160,7 +1164,7 @@ func take_hit(amount: float, dodgeable: bool = true) -> void:
 	if _dead:
 		return
 	if invuln_timer > 0.0:
-		if dodgeable and _perfect_dodge_t > 0.0 and GameState.phase == GameState.Phase.PLAYING:
+		if dodgeable and _perfect_dodge_t > 0.0 and _prior_immunity_t <= 0.0 and GameState.phase == GameState.Phase.PLAYING:
 			_on_perfect_dodge()
 		return
 	if GameState.phase != GameState.Phase.PLAYING and GameState.phase != GameState.Phase.PREP:

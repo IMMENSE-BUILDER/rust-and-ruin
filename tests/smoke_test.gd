@@ -416,6 +416,14 @@ func _test_perfect_dodge() -> void:
 	player._start_jump()
 	player.take_hit(20.0)
 	_check(Engine.time_scale == 1.0, "damage immunity does not grant a perfect dodge")
+	await _ticks(60)
+	player.invuln_timer = 0.05
+	player._start_jump()
+	await _ticks(6)
+	player.take_hit(20.0)
+	_check(Engine.time_scale < 1.0, "a dodge counts once leftover immunity has expired")
+	for i in range(60):
+		await get_tree().process_frame
 
 
 func _test_hit_stop() -> void:
