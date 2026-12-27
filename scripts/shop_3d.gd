@@ -826,6 +826,7 @@ func notify_supply_purchase(_kind: String = "supply") -> void:
 func trigger_primary_on_selected() -> void:
 	if is_animating or _selected_id == "":
 		return
+	_selected_id = get_active_inspect_id()
 	var res := GameState.execute_shop_primary(_selected_id)
 	var ok := bool(res.get("ok", false))
 	if ok:
@@ -840,6 +841,7 @@ func trigger_primary_on_selected() -> void:
 func trigger_secondary_on_selected() -> void:
 	if is_animating or _selected_id == "":
 		return
+	_selected_id = get_active_inspect_id()
 	var res := GameState.execute_shop_secondary(_selected_id)
 	var ok := bool(res.get("ok", false))
 	if ok:
