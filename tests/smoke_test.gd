@@ -101,15 +101,12 @@ func _wait_for_shop() -> void:
 func _test_upgrades() -> void:
 	await _wait_for_shop()
 	GameState.scrap = 1000
-	_main.shop_3d.select_item("pistol")
-	_main.shop_3d._hovered_id = "light_armor"
-	_main.shop_3d.trigger_secondary_on_selected()
-	_check(GameState.get_weapon_level("pistol") == 1, "upgrade ignores a selected item that is not shown")
-	_main.shop_3d._hovered_id = ""
 	var before: float = GameState.get_weapon_stats("pistol")["damage"]
-	_main.shop_3d.select_item("pistol")
+	_main.shop_3d.select_item("ar")
+	_main.shop_3d._hovered_id = "pistol"
 	_main.shop_3d.trigger_secondary_on_selected()
-	_check(GameState.get_weapon_level("pistol") == 2, "armory upgrades the pistol")
+	_main.shop_3d._hovered_id = ""
+	_check(GameState.get_weapon_level("pistol") == 2, "armory upgrades the item shown in the panel")
 	_check(GameState.scrap == 960, "upgrade costs the listed Scrap")
 	_check(float(GameState.get_weapon_stats("pistol")["damage"]) > before, "upgraded pistol hits harder")
 	GameState.upgrade_weapon("pistol")
