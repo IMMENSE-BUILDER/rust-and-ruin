@@ -28,6 +28,7 @@ func _ready() -> void:
 	trigger_shape.shape = sphere
 	mine_light.visible = false
 	GameState.repair_all_defenses_requested.connect(_refresh_stats)
+	GameState.defense_stats_changed.connect(_refresh_stats)
 
 
 func play_place_anim() -> void:

@@ -948,6 +948,7 @@ signal armor_changed(armor_id: String, level: int)
 signal shop_item_updated(item_id: String)
 signal toast_requested(message: String, color: Color)
 signal repair_all_defenses_requested
+signal defense_stats_changed
 signal grenade_thrown_fx
 
 var phase: Phase = Phase.TITLE
@@ -2652,6 +2653,7 @@ func apply_upgrade(upgrade_id: String) -> void:
 			repair_all_defenses_requested.emit()
 	if is_perk_maxed(upgrade_id):
 		_apply_perk_capstone(upgrade_id)
+	defense_stats_changed.emit()
 	stats_changed.emit()
 	save_records()
 

@@ -27,6 +27,7 @@ var _place_anim_active: bool = false
 func _ready() -> void:
 	_apply_type_setup(true)
 	GameState.repair_all_defenses_requested.connect(repair_full)
+	GameState.defense_stats_changed.connect(_refresh_stats)
 
 
 func play_place_anim() -> void:
@@ -80,6 +81,13 @@ func _apply_type_setup(reset_hp: bool) -> void:
 		box.size = Vector3(2.20, 1.05, 0.65)
 		hp_bar_bg.position.y = 1.35
 	collider.shape = box
+	_update_hp_bar()
+
+
+func _refresh_stats() -> void:
+	var health_ratio := hp / max_hp
+	_apply_type_setup(false)
+	hp = max_hp * health_ratio
 	_update_hp_bar()
 
 
