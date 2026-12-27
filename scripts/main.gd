@@ -555,6 +555,8 @@ func _handle_shop_gamepad(event: InputEventJoypadButton) -> void:
 			shop_3d.trigger_secondary_on_selected()
 		JOY_BUTTON_X:
 			hud.restock_ammo()
+		JOY_BUTTON_DPAD_UP:
+			hud.repair_defenses()
 		JOY_BUTTON_B:
 			_close_3d_shop(false)
 		JOY_BUTTON_BACK:

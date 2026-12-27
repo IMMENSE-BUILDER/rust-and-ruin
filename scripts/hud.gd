@@ -13,7 +13,7 @@ signal shop_secondary_pressed
 signal shop_prep_pressed
 signal shop_next_wave_pressed
 
-const SHOP_PAD_HINT := "[D-Pad L/R]: Browse | [A]: Buy / Equip | [Y]: Upgrade | [X]: Ammo | [B]: Prep | [Back]: Start Wave"
+const SHOP_PAD_HINT := "[D-Pad L/R]: Browse | [A]: Buy / Equip | [Y]: Upgrade | [X]: Ammo | [D-Pad Up]: Repair | [B]: Prep | [Back]: Start Wave"
 const PAD_COMBAT_HINT := "L-Stick: Move (click: Run) | R-Stick: Aim | RT / A: Shoot | LB: Frag | RB: Slash | B: Jump | X: Reload | Y: Swap | Start: Pause"
 const PAD_PREP_HINT := "PREP — [D-Pad L/R]: Pick Trap/Turret | [RT / A]: Place | [B]: Cancel | [D-Pad Up]: 3D Shop | [D-Pad Down]: Salvage | [Back]: Start Wave"
 const STRAGGLER_MARKERS_SCRIPT := preload("res://scripts/straggler_markers.gd")
@@ -231,7 +231,7 @@ func _ready() -> void:
 
 
 	shop_ammo_btn.pressed.connect(restock_ammo)
-	shop_repair_btn.pressed.connect(func(): _on_repair_pressed())
+	shop_repair_btn.pressed.connect(repair_defenses)
 	shop_primary_btn.pressed.connect(func(): shop_primary_pressed.emit())
 	shop_secondary_btn.pressed.connect(func(): shop_secondary_pressed.emit())
 	shop_prep_btn.pressed.connect(func():
@@ -1681,7 +1681,9 @@ func restock_ammo() -> void:
 		show_shop_feedback("Need %d Scrap or Ammo already full!" % GameState.AMMO_RESTOCK_COST, Color(0.96, 0.45, 0.32))
 
 
-func _on_repair_pressed() -> void:
+func repair_defenses() -> void:
+	if not shop_repair_btn.visible:
+		return
 	var res := GameState.purchase_repair_all()
 	if res > 0:
 		AudioManager.play_sfx("place", -2.5, 0.04)

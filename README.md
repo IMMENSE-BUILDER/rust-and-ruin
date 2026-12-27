@@ -66,7 +66,7 @@ The game pauses when its window or tab loses focus.
 | D-Pad up / down | Open armory / Salvage (Prep) |
 | `Back` / `Start` | Start wave / Pause |
 
-In the armory: D-Pad browses, `A` buys or equips, `Y` upgrades, `X` restocks ammo, `B` returns to Prep.
+In the armory: D-Pad browses, `A` buys or equips, `Y` upgrades, `X` restocks ammo, D-Pad up repairs defenses, `B` returns to Prep.
 
 ---
 
