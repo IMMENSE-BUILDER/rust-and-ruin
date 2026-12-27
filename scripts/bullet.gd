@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 			var collider: Object = hit["collider"]
 			if collider and collider.has_method("take_hit"):
 				var shot_dir := velocity.normalized()
-				var blocked: bool = collider.take_hit(damage, shot_dir, ap_ratio, false)
+				var blocked: bool = collider.take_hit(damage, shot_dir, ap_ratio, from_turret and ap_ratio >= 1.0)
 				if knockback > 0.0 and collider.has_method("apply_knockback"):
 					collider.apply_knockback(shot_dir, knockback * (0.45 if blocked else 1.0))
 				if blocked:
