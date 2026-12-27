@@ -916,7 +916,7 @@ func _build_section_audio(parent: VBoxContainer) -> void:
 	shake_lbl.add_theme_font_override("font", FONT_BOLD)
 	shake_lbl.add_theme_font_size_override("font_size", 12)
 	shake_lbl.add_theme_color_override("font_color", COL_TEXT)
-	shake_lbl.text = "CAMERA SHAKE"
+	shake_lbl.text = "IMPACT FX"
 	shake_wrap.add_child(shake_lbl)
 
 	_shake_btn = ChamferButton.new()
@@ -925,8 +925,7 @@ func _build_section_audio(parent: VBoxContainer) -> void:
 	_shake_btn.add_theme_font_override("font", FONT_BOLD)
 	_shake_btn.add_theme_font_size_override("font_size", 12)
 	_shake_btn.pressed.connect(func():
-		GameState.screen_shake_enabled = not GameState.screen_shake_enabled
-		GameState.save_records()
+		GameState.cycle_combat_intensity()
 		AudioManager.play_sfx("ui_click", -3.0)
 		refresh_all()
 	)
@@ -1437,13 +1436,13 @@ func refresh_all() -> void:
 	_audio_btn.set_label("ON" if audio_on else "OFF", FONT_BOLD, 12, COL_GREEN if audio_on else COL_RED, 0)
 	_audio_btn.queue_redraw()
 
-	var shake_on := GameState.screen_shake_enabled
+	var shake_on := GameState.combat_intensity > 0.0
 	_shake_btn.is_selected = shake_on
 	_shake_btn.accent_color = COL_GREEN if shake_on else COL_MUTED
 	_shake_btn.fill_normal = Color(0.09, 0.19, 0.13, 0.96) if shake_on else COL_PLATE_BG
 	_shake_btn.fill_hover = _shake_btn.fill_normal.lightened(0.10)
 	_shake_btn.border_normal = COL_GREEN if shake_on else COL_BORDER
-	_shake_btn.set_label("ON" if shake_on else "OFF", FONT_BOLD, 12, COL_GREEN if shake_on else COL_MUTED, 0)
+	_shake_btn.set_label(GameState.get_combat_intensity_label(), FONT_BOLD, 12, COL_GREEN if shake_on else COL_MUTED, 0)
 	_shake_btn.queue_redraw()
 
 	_syncing_sliders = true

@@ -127,7 +127,7 @@ func _detonate() -> void:
 			if dir.length_squared() < 0.01:
 				dir = Vector3.FORWARD
 			if enemy.has_method("take_hit"):
-				enemy.take_hit(damage * falloff, dir.normalized(), 1.0, true)
+				enemy.take_hit(damage * falloff, dir.normalized(), 1.0, true, "grenade")
 
 	_spawn_explosion_vfx(center, blast_radius)
 	AudioManager.play_sfx("explosion", -1.5, 0.08)

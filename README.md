@@ -10,14 +10,14 @@
 ## Features
 
 ### Combat & Arsenal
-- **Dual-Slot Weapon System:** Equip a Primary (`SMG`, `Assault Rifle`, `LMG`, `Rocket Launcher`) and Secondary (`Tactical Pistol`), switching instantly with `Q` or Mouse Wheel.
+- **Dual-Slot Weapon System:** Equip a Primary (`SMG`, `Shotgun`, `Assault Rifle`, `LMG`, `Rocket Launcher`) and Secondary (`Tactical Pistol`), switching instantly with `Q` or Mouse Wheel.
 - **Fiery Golden-Orange Tracers & Tactical Aim Laser:** Every firearm projects a subtle crimson laser sight from the barrel that stops cleanly on solid cover, defenses, and infected targets, paired with high-contrast golden-orange tracer rounds.
 - **Back-Carried Sword & Manual 3-Hit Frontal Combo (`F`):** Operatives carry a katana strapped across their back during gameplay and unsheathe it on demand to execute a 3-hit hack-and-slash combo strictly within a **~120° frontal cone**, complete with dual-layer 3D crescent slash VFX and impact sparks.
 - **Frag Grenades (`Right-Click` / `G`):** Always available during active waves for crowd control and armor-piercing blasts.
 
 ### Movement, Locomotion & Micro-Animations
 - **Precision WASD Walk + Shift Sprint:** Smooth directional turning, distinct `walk_cycle` and athletic `sprint_cycle` skeletal animations, and reverse backpedaling while firing.
-- **Spacebar Jump with Ground VFX (`Space`):** Parabolic vertical jump with airborne dodge grace, knee-tuck poise, takeoff/landing squash-and-stretch, and radial ground dust rings.
+- **Spacebar Jump with Ground VFX (`Space`):** Parabolic vertical jump with airborne dodge grace, knee-tuck poise, takeoff/landing squash-and-stretch, and radial ground dust rings. A last-moment jump is a perfect dodge: time slows and the sword finisher is ready.
 - **Spring-Physics Body Micro-Animations (`BodyMicroAnim`):** Custom `SkeletonModifier3D` layering non-repeating multi-frequency breathing, turn anticipation, landing compression, and (on the female operative) 2nd-order spring-damper secondary motion (`shaders/female_jiggle.gdshader`).
 
 ### Base Defenses & 3D Field Armory
@@ -90,7 +90,7 @@ In the armory: D-Pad browses, `A` buys or equips, `Y` upgrades, `X` restocks amm
 ├── scripts/            # GDScript gameplay, locomotion, VFX, UI, and state managers
 ├── shaders/            # Survivor skin recolor and female_jiggle.gdshader (spring vertex displacement)
 ├── tests/              # Headless smoke test (tests/run_smoke_test.sh)
-├── tools/              # bake_skin_masks.py: regenerates survivor recolor masks
+├── tools/              # Generators for the survivor recolor masks and synthesized audio
 └── project.godot       # Godot 4.6 project configuration & InputMap
 ```
 
@@ -118,4 +118,4 @@ godot --headless --path . --import
 GODOT=godot tests/run_smoke_test.sh
 ```
 
-Plays through a wave, perk, armory, placement, pause, gamepad, death and restart, then checks enemy pathing on both maps. It runs in CI on every pull request.
+Plays through a wave, perk, armory, placement, pause, gamepad, death and restart, checks weapon roles, armor breaking, dodging and enemy pathing on both maps. It runs in CI on every pull request.

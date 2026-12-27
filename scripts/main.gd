@@ -9,6 +9,9 @@ const PICKUP_SCENE := preload("res://scenes/scrap_pickup.tscn")
 const HELI_DROP_SCRIPT := preload("res://scripts/heli_drop_intro.gd")
 
 const STRAGGLER_COUNT := 3
+# Keyed by infected.gd Kind. The Crusher also roars when it charges.
+const SPAWN_CALLS := {1: "call_runner", 2: "call_brute", 3: "call_spitter", 4: "call_bloater", 5: "call_juggernaut", 6: "call_crusher"}
+const THREAT_WEIGHTS := {2: 2.5, 3: 1.5, 4: 2.0, 5: 3.5, 6: 3.5}
 
 const SPAWN_GATES := [
 	Vector3(0.0, 0.0, -17.4),
@@ -38,6 +41,7 @@ const SPAWN_GATES := [
 @onready var preview_ring: MeshInstance3D = $BuildPreview/PreviewRing
 @onready var aim_reticle: MeshInstance3D = $AimReticle
 
+var _threat_check_t: float = 0.0
 var _heli_intro: Node3D = null
 var _camera_offset := Vector3(0.0, 12.2, 10.7)
 var _cam_look_target := Vector3(0.0, 0.95, 0.0)
@@ -210,10 +214,10 @@ func _setup_wire_preview_glow() -> void:
 
 
 func add_camera_shake(amount: float) -> void:
-	if not GameState.screen_shake_enabled:
+	if GameState.combat_intensity <= 0.0:
 		_shake_trauma = 0.0
 		return
-	_shake_trauma = minf(1.0, _shake_trauma + amount)
+	_shake_trauma = minf(1.0, _shake_trauma + amount * GameState.combat_intensity)
 
 
 func _on_start_game() -> void:
@@ -721,6 +725,24 @@ func _process(delta: float) -> void:
 	if GameState.phase == GameState.Phase.PLAYING:
 		_process_wave_spawning(delta)
 
+	_threat_check_t -= delta
+	if _threat_check_t <= 0.0:
+		_threat_check_t = 0.25
+		AudioManager.set_threat(_get_threat_level())
+
+
+## 0 when calm, 1 when the player is swarmed or facing a boss.
+func _get_threat_level() -> float:
+	if GameState.phase != GameState.Phase.PLAYING:
+		return 0.0
+	var pressure := 0.0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_boss():
+			return 1.0
+		var near := clampf(1.0 - e.global_position.distance_to(player.global_position) / 20.0, 0.2, 1.0)
+		pressure += near * float(THREAT_WEIGHTS.get(int(e.kind), 1.0))
+	return clampf(pressure / 9.0, 0.0, 1.0)
+
 
 func _update_camera(delta: float) -> void:
 	if GameState.phase == GameState.Phase.INTRO:
@@ -848,6 +870,9 @@ func _spawn_infected(kind_idx: int, override_pos: Vector3 = Vector3.INF, flank_d
 	enemy.setup(kind_idx, GameState.wave, player, flank_defenses, escort_leader, escort_offset)
 	enemy.died_enemy.connect(_on_enemy_died)
 	enemy.spawn_minion_requested.connect(_on_boss_spawn_minion)
+
+	if SPAWN_CALLS.has(kind_idx):
+		AudioManager.play_sfx(SPAWN_CALLS[kind_idx], -5.0, 0.08, 1400)
 
 	if kind_idx == 7: # BEHEMOTH
 		AudioManager.play_sfx("wave_horn", -1.0, 0.02)

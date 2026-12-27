@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_front, unshaded, depth_draw_opaque;
+// See survivor_silhouette.gdshader: outlines must not count as cover.
+stencil_mode write, 1;
 
 // Inverted-Hull Comic Ink Outline Shader (batch-safe, distance-compensated)
 // Applied as material_overlay on key interactive 3D characters, enemies, turrets & props.

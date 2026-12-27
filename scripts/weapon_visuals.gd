@@ -124,6 +124,33 @@ static func build_weapon(parent_pivot: Node3D, weapon_id: String, level: int, gu
 				_add_box(root, Vector3(0.028, 0.022, 0.030), Vector3(0.0, 0.092, -0.08), m_lv3_glow)
 				muzzle_local = Vector3(0.0, 0.024, -0.54)
 
+		"shotgun":
+			# M590 pump-action shotgun
+			_add_box(root, Vector3(0.076, 0.098, 0.34), Vector3(0.0, 0.02, -0.08), m_gun) # Receiver
+			_add_box(root, Vector3(0.058, 0.095, 0.26), Vector3(0.0, -0.012, 0.20), m_olive, Vector3(-6.0, 0.0, 0.0)) # Stock
+			_add_box(root, Vector3(0.050, 0.105, 0.062), Vector3(0.0, -0.068, 0.04), m_olive, Vector3(16.0, 0.0, 0.0)) # Grip
+			_add_cyl(root, 0.026, 0.52, Vector3(0.0, 0.040, -0.50), m_steel) # Barrel
+			_add_cyl(root, 0.022, 0.44, Vector3(0.0, -0.012, -0.46), m_gun) # Magazine tube
+			_add_box(root, Vector3(0.076, 0.070, 0.18), Vector3(0.0, -0.012, -0.44), m_olive) # Pump
+			_add_box(root, Vector3(0.014, 0.018, 0.018), Vector3(0.0, 0.074, -0.74), m_sight) # Bead sight
+			var m_shell := _make_mat(Color(0.74, 0.14, 0.10), 0.05, 0.55)
+			for s_idx in range(4):
+				_add_box(root, Vector3(0.022, 0.066, 0.024), Vector3(0.050, 0.026, -0.18 + float(s_idx) * 0.036), m_shell)
+				_add_box(root, Vector3(0.024, 0.018, 0.026), Vector3(0.050, -0.010, -0.18 + float(s_idx) * 0.036), m_brass)
+			mag_size_vec = Vector3(0.03, 0.07, 0.03)
+			mag_color = Color(0.74, 0.14, 0.10)
+			muzzle_local = Vector3(0.0, 0.040, -0.80)
+
+			if lv >= 2:
+				_add_cyl(root, 0.036, 0.09, Vector3(0.0, 0.040, -0.76), m_gun)
+				_add_cyl(root, 0.024, 0.14, Vector3(0.0, -0.012, -0.70), m_steel)
+				muzzle_local = Vector3(0.0, 0.040, -0.84)
+
+			if lv >= 3:
+				_add_box(root, Vector3(0.062, 0.022, 0.30), Vector3(0.0, 0.072, -0.42), m_tan)
+				_add_box(root, Vector3(0.044, 0.042, 0.08), Vector3(0.0, 0.092, -0.06), m_steel)
+				_add_box(root, Vector3(0.028, 0.024, 0.026), Vector3(0.0, 0.096, -0.06), m_lv3_glow)
+
 		"lmg":
 			# M249 Heavy SAW LMG
 			_add_box(root, Vector3(0.105, 0.115, 0.54), Vector3(0.0, 0.02, -0.12), m_gun) # Heavy receiver

@@ -234,6 +234,7 @@ const ARMOR_CATALOG := {
 const SHOP_ITEMS_ORDER := [
 	"pistol",
 	"smg",
+	"shotgun",
 	"ar",
 	"lmg",
 	"launcher",
@@ -253,6 +254,7 @@ const SHOP_ITEMS_ORDER := [
 const WEAPON_ORDER := [
 	"pistol",
 	"smg",
+	"shotgun",
 	"ar",
 	"lmg",
 	"launcher",
@@ -271,7 +273,7 @@ const WEAPON_CATALOG := {
 		"sfx": "pistol_shot",
 		"sfx_db": -3.5,
 		"ammo_pickup_scale": 0.85,
-		"trait": "+8% Move Speed & Fast Reload",
+		"trait": "Centered & Rear Shots Crit for +60%",
 		"levels": [
 			{
 				"damage": 26.0,
@@ -350,7 +352,7 @@ const WEAPON_CATALOG := {
 		"sfx": "smg_shot",
 		"sfx_db": -5.5,
 		"ammo_pickup_scale": 1.35,
-		"trait": "High RPM Shredder (+4% Speed, Pri/Sec)",
+		"trait": "Close-Range Shredder: +35% Damage Up Close",
 		"levels": [
 			{
 				"damage": 19.0,
@@ -417,6 +419,91 @@ const WEAPON_CATALOG := {
 			},
 		],
 	},
+	"shotgun": {
+		"id": "shotgun",
+		"name": "M590 Breacher",
+		"short": "M590 SHOTGUN",
+		"category": "SHOTGUN",
+		"slot_type": "primary",
+		"price": 90,
+		"upgrade_costs": [70, 105],
+		"icon": "res://assets/icons/icon_weapon_shotgun.png",
+		"sfx": "shotgun_shot",
+		"sfx_db": -2.5,
+		"ammo_pickup_scale": 0.35,
+		"trait": "8 Pellets: Huge Up Close, Weak Past 6 m",
+		"levels": [
+			{
+				"damage": 16.0,
+				"pellets": 8,
+				"fire_interval": 0.80,
+				"mag_size": 6,
+				"max_reserve": 42,
+				"reload_time": 1.75,
+				"spread_deg": 8.5,
+				"move_speed_mult": 0.98,
+				"ap_ratio": 0.15,
+				"bullet_speed": 46.0,
+				"max_range": 11.0,
+				"knockback": 0.24,
+				"recoil_kick": 1.6,
+				"shake": 0.19,
+				"flash_scale": 1.35,
+				"flash_color": Color(1.0, 0.66, 0.22),
+				"tracer_color": Color(1.0, 0.70, 0.24, 1.0),
+				"tracer_size": Vector3(0.05, 0.05, 0.30),
+				"impact_color": Color(0.90, 0.26, 0.16),
+				"impact_count": 3,
+				"attachment": "Pump Action + Side Saddle",
+			},
+			{
+				"damage": 20.0,
+				"pellets": 8,
+				"fire_interval": 0.70,
+				"mag_size": 8,
+				"max_reserve": 56,
+				"reload_time": 1.55,
+				"spread_deg": 7.8,
+				"move_speed_mult": 0.98,
+				"ap_ratio": 0.20,
+				"bullet_speed": 46.0,
+				"max_range": 11.0,
+				"knockback": 0.24,
+				"recoil_kick": 1.6,
+				"shake": 0.19,
+				"flash_scale": 1.45,
+				"flash_color": Color(1.0, 0.66, 0.22),
+				"tracer_color": Color(1.0, 0.70, 0.24, 1.0),
+				"tracer_size": Vector3(0.05, 0.05, 0.30),
+				"impact_color": Color(0.90, 0.26, 0.16),
+				"impact_count": 3,
+				"attachment": "Extended Tube + Muzzle Brake",
+			},
+			{
+				"damage": 25.0,
+				"pellets": 8,
+				"fire_interval": 0.60,
+				"mag_size": 10,
+				"max_reserve": 70,
+				"reload_time": 1.35,
+				"spread_deg": 7.0,
+				"move_speed_mult": 0.98,
+				"ap_ratio": 0.25,
+				"bullet_speed": 46.0,
+				"max_range": 11.0,
+				"knockback": 0.24,
+				"recoil_kick": 1.6,
+				"shake": 0.19,
+				"flash_scale": 1.55,
+				"flash_color": Color(1.0, 0.66, 0.22),
+				"tracer_color": Color(1.0, 0.70, 0.24, 1.0),
+				"tracer_size": Vector3(0.05, 0.05, 0.30),
+				"impact_color": Color(0.90, 0.26, 0.16),
+				"impact_count": 3,
+				"attachment": "Heat Shield + Holo Sight",
+			},
+		],
+	},
 	"ar": {
 		"id": "ar",
 		"name": "MK-16 Carbine",
@@ -429,7 +516,7 @@ const WEAPON_CATALOG := {
 		"sfx": "gunshot",
 		"sfx_db": -4.5,
 		"ammo_pickup_scale": 1.0,
-		"trait": "Balanced Range & 30-50% Armor Pierce",
+		"trait": "First 3 Shots of a Burst: +25% Damage, No Spread",
 		"levels": [
 			{
 				"damage": 32.0,
@@ -508,10 +595,10 @@ const WEAPON_CATALOG := {
 		"sfx": "lmg_shot",
 		"sfx_db": -3.0,
 		"ammo_pickup_scale": 1.90,
-		"trait": "Belt-Fed Knockback & Heavy AP",
+		"trait": "Suppression: Hits Slow the Infected",
 		"levels": [
 			{
-				"damage": 36.0,
+				"damage": 30.0,
 				"fire_interval": 0.115,
 				"mag_size": 75,
 				"max_reserve": 225,
@@ -532,7 +619,7 @@ const WEAPON_CATALOG := {
 				"attachment": "75rd Box Drum + Bipod",
 			},
 			{
-				"damage": 45.0,
+				"damage": 38.0,
 				"fire_interval": 0.102,
 				"mag_size": 90,
 				"max_reserve": 270,
@@ -553,7 +640,7 @@ const WEAPON_CATALOG := {
 				"attachment": "Twin Drum + Muzzle Booster",
 			},
 			{
-				"damage": 56.0,
+				"damage": 46.0,
 				"fire_interval": 0.090,
 				"mag_size": 110,
 				"max_reserve": 330,
@@ -588,7 +675,7 @@ const WEAPON_CATALOG := {
 		"sfx": "launcher_shot",
 		"sfx_db": -2.5,
 		"ammo_pickup_scale": 0.18,
-		"trait": "Splash Rockets, Knockback & Armor Bypass",
+		"trait": "Armor Breaker: Blasts Shatter Plates",
 		"levels": [
 			{
 				"damage": 115.0,
@@ -1032,7 +1119,8 @@ var is_new_record: bool = false
 var muted: bool = false
 var music_volume: float = 0.80
 var sfx_volume: float = 0.85
-var screen_shake_enabled: bool = true
+# Scales camera shake, hit-stop and flinch: 1.0 full, 0.5 low, 0.0 off
+var combat_intensity: float = 1.0
 
 var _unsub_auto_save: Callable
 var _rng := RandomNumberGenerator.new()
@@ -1123,7 +1211,8 @@ func _load_persistent_records() -> void:
 		muted = bool(d.get("muted", false))
 		music_volume = clampf(_finite_float(d.get("music_volume"), 0.80), 0.0, 1.0)
 		sfx_volume = clampf(_finite_float(d.get("sfx_volume"), 0.85), 0.0, 1.0)
-		screen_shake_enabled = bool(d.get("screen_shake_enabled", true))
+		var old_default := 1.0 if bool(d.get("screen_shake_enabled", true)) else 0.0
+		combat_intensity = clampf(_finite_float(d.get("combat_intensity"), old_default), 0.0, 1.0)
 		var saved_char := str(d.get("selected_character_id", "female"))
 		if CHARACTER_CATALOG.has(saved_char):
 			selected_character_id = saved_char
@@ -1151,7 +1240,7 @@ func start_auto_save() -> void:
 				"muted": muted,
 				"music_volume": music_volume,
 				"sfx_volume": sfx_volume,
-				"screen_shake_enabled": screen_shake_enabled,
+				"combat_intensity": combat_intensity,
 				"selected_character_id": selected_character_id,
 				"selected_skin_id": selected_skin_id,
 			}
@@ -1168,10 +1257,19 @@ func save_records() -> void:
 		"muted": muted,
 		"music_volume": music_volume,
 		"sfx_volume": sfx_volume,
-		"screen_shake_enabled": screen_shake_enabled,
+		"combat_intensity": combat_intensity,
 		"selected_character_id": selected_character_id,
 		"selected_skin_id": selected_skin_id,
 	})
+
+
+func cycle_combat_intensity() -> void:
+	combat_intensity = 0.5 if combat_intensity >= 1.0 else (0.0 if combat_intensity > 0.0 else 1.0)
+	save_records()
+
+
+func get_combat_intensity_label() -> String:
+	return "FULL" if combat_intensity >= 1.0 else ("LOW" if combat_intensity > 0.0 else "OFF")
 
 
 func reset_run() -> void:
@@ -1735,6 +1833,7 @@ func get_weapon_stats(wid: String = "", override_level: int = -1) -> Dictionary:
 		"is_launcher": is_launcher,
 		"level": lv,
 		"damage": dmg,
+		"pellets": int(base.get("pellets", 1)),
 		"fire_interval": interval,
 		"rpm": int(round(60.0 / interval)),
 		"mag_size": mag,
@@ -2191,8 +2290,8 @@ func get_shop_item_info(item_id: String) -> Dictionary:
 				float(st["reload_time"]),
 			]
 		else:
-			stats_line = "DMG %d | %d RPM | MAG %d | %d%% AP | RLD %.2fs" % [
-				int(round(float(st["damage"]))),
+			stats_line = "DMG %s | %d RPM | MAG %d | %d%% AP | RLD %.2fs" % [
+				("%dx" % st["pellets"] if int(st["pellets"]) > 1 else "") + str(roundi(float(st["damage"]))),
 				int(st["rpm"]),
 				int(st["mag_size"]),
 				int(round(float(st["ap_ratio"]) * 100.0)),

@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(_player_ref):
 			var d := Vector2(_player_ref.global_position.x - global_position.x, _player_ref.global_position.z - global_position.z).length()
 			if d <= 1.25 and _player_ref.has_method("take_hit"):
-				_player_ref.take_hit(puddle_dps * 0.45)
+				_player_ref.take_hit(puddle_dps * 0.45, false)
 
 		if _puddle_tick_timer <= 0.0:
 			_puddle_tick_timer = 0.45

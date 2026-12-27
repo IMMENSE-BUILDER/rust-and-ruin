@@ -8,6 +8,8 @@ uniform vec3 accent_color : source_color = vec3(0.5);
 uniform float accent_glow = 0.0;
 // Average clothing luminance of the source texture, so folds and seams survive the recolor.
 uniform float reference_luminance = 0.1;
+uniform vec3 rim_color : source_color = vec3(0.75, 0.88, 1.0);
+uniform float rim_strength = 0.6;
 
 vec3 recolor_clothing(vec3 albedo, vec2 uv, out vec3 glow) {
 	vec3 m = texture(skin_mask, uv).rgb;
@@ -22,4 +24,9 @@ vec3 recolor_clothing(vec3 albedo, vec2 uv, out vec3 glow) {
 	float shade = mix(1.0, clamp(lum / reference_luminance, 0.25, 1.5), 0.65);
 	glow = accent_color * accent * accent_glow;
 	return mix(albedo, tint * shade, weight);
+}
+
+vec3 rim_light(vec3 normal, vec3 view) {
+	float edge = 1.0 - clamp(dot(normalize(normal), normalize(view)), 0.0, 1.0);
+	return rim_color * edge * edge * rim_strength;
 }

@@ -3,6 +3,7 @@
 ## Autoload Singletons (`project.godot`)
 - **`GameState`** (`scripts/game_state.gd`) — Central source of truth for game phases (`TITLE`, `INTRO`, `PREP`, `PLAYING`, `UPGRADE`, `PAUSED`, `GAMEOVER`), Scrap economy, weapon/armor/defense catalogs, stock counts, wave progression, and persistent high-score storage.
 - **`AudioManager`** (`scripts/audio_manager.gd`) — Pooled SFX playback, background music bus, and Commander Vance radio voice lines.
+- **`CombatFeel`** (`scripts/combat_feel.gd`) — The only owner of `Engine.time_scale`: hit-stop and perfect-dodge slow motion.
 - **`PulpNoirTheme`** (`scripts/pulp_noir_theme.gd`) — Minimal Pulp Comic-Noir 3D visual pipeline (shared inverted-hull ink outlines, optional 4-tap Roberts-Cross post-process filter, comic kill popups) and the **0% GPU/CPU Offload / Background Visibility Sleep** system.
 - **`PillowfortGamepad` / `PillowfortStorage`** (`pillowfort/`) — Optional web touch/storage bridge with graceful fallback.
 
